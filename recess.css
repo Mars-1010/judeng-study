@@ -159,3 +159,14 @@
  .caught-snap:after{content:"";position:absolute;inset:calc(47% + 57.14vw - 4px) -2% -1%;background:#211d31;transform:skewY(-2deg);transform-origin:0 0;box-shadow:0 -6px 0 #fff2a0}
  .caught-snap strong{z-index:1;bottom:auto;top:calc(47% + 53vw);transform:translateY(-32%) rotate(-5deg);font-size:15.5vw}
 }
+#challenge-sheet{width:min(93vw,422px);padding:14px 18px 17px;border:3px solid #171b2b;background:#fff9e8;color:#151b27;max-height:94dvh;border-radius:21px;box-shadow:0 7px 0 #141520}
+#challenge-sheet::backdrop{background:#111327cf;backdrop-filter:blur(4px)}
+.share-top,.share-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.share-top h2{margin:0;font-size:20px;letter-spacing:.03em;font-weight:950}
+.share-top button{width:36px;height:36px}
+#share-pic{width:100%;max-width:35svh;min-width:min(61vw,220px);height:auto;display:block;margin:7px auto;border-radius:7px;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+#share-instruction{margin:10px auto 13px;color:#343439;font-size:14px;line-height:1.4;text-align:center}
+.share-bottom>*{flex:1;display:flex;justify-content:center;align-items:center;border:2px solid #191b2b;border-radius:11px;box-shadow:0 3px #191b2b;min-height:46px;text-decoration:none;font-size:15px;font-weight:800;color:#1b1a23;background:#ffdc49;gap:5px}
+.share-bottom button{background:#ff4b39;color:white}
+#challenge-sheet #copy-help{position:static;background:none;border:none;padding:0;margin:13px 0 0;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+#challenge-sheet #copy-help input{padding:8px 9px;font-size:16px;border:1px solid #b2a589;border-radius:6px;color:#393939}

@@ -59,7 +59,7 @@
  function intro(){
   phase='intro';mode('intro');game.classList.remove('secret');secretUntil=0;joke=0;gameTime=score=0;paused=false;contact=null;activeTicket=false;
   game.classList.remove('danger');$('#report').hidden=true;flash.hidden=true;$('.opening').hidden=false;$('#score-box').hidden=true;$('#action-area').hidden=false;
-  $('#copy-help').hidden=true;$('#arc-ticket').hidden=!desk.get('ticket',0);text('#challenge-pal','挑战同桌');text('#steal span','按住偷玩');
+  $('#arc-ticket').hidden=!desk.get('ticket',0);text('#challenge-pal','挑战同桌');text('#steal span','按住偷玩');
   const touch=navigator.maxTouchPoints>0||window.matchMedia?.('(pointer: coarse)')?.matches;
   text('#holdHelp',touch?'松开就藏好手机':'也可以按住空格键');
   const b=best();
@@ -73,7 +73,7 @@
   soundLabel();intro();last=performance.now();cancelAnimationFrame(frameID);frameID=requestAnimationFrame(tick)
  }
  function leave(redraw=true){
-  if(game.hidden)return;cancelAnimationFrame(frameID);contact=null;hand(false);phase='closed';game.hidden=true;room.hidden=false;
+  if(game.hidden)return;dismiss();cancelAnimationFrame(frameID);contact=null;hand(false);phase='closed';game.hidden=true;room.hidden=false;
   if(redraw)desk.show()
  }
  function stage(name,ms){
@@ -222,10 +222,49 @@
  $('#to-desk').onclick=()=>leave();$('#playHook').hidden=false;$('#playHook').onclick=()=>{if(desk.canPlay())open();else desk.toast('先结束自习并关掉镜头，就能偷玩了。')};
  $('#retry').onclick=()=>{intro();last=performance.now();key.focus({preventScroll:true});note(381,.14,'triangle',.08,740)};
  $('#earn-pass').onclick=()=>{leave();if(!desk.get('ticket',0))desk.oneMinute()};
- $('#challenge-pal').onclick=async()=>{
+ const sheet=$('#challenge-sheet'),pic=$('#share-pic'),download=$('#save-sheet'),addr=$('#copy-help input');
+ let drawing=0;
+ function dismiss(){drawing++;if(sheet.open)sheet.close()}
+ $('#hide-sheet').onclick=dismiss;
+ sheet.addEventListener('click',e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()}});
+ function selectLink(){addr.focus();addr.select();addr.setSelectionRange(0,addr.value.length)}
+ addr.onclick=selectLink;
+ $('#repeat-copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(addr.value);text('#repeat-copy','链接已复制')}
+  catch{selectLink();text('#repeat-copy','请长按复制')}
+ };
+ async function makeCard(link,points,clear,id){
+  try{
+   const image=new Image();image.src='./challenge.jpg';
+   if(image.decode)await image.decode();else await new Promise((ok,no)=>{image.onload=ok;image.onerror=no});
+   if(id!==drawing||!sheet.open)return;
+   const grid=window.challengeQR(link),c=document.createElement('canvas');c.width=1080;c.height=1440;
+   const g=c.getContext('2d'),ink='#172231',red='#e03d2d';
+   const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+   g.drawImage(image,0,0,image.naturalWidth,image.naturalHeight*.73,0,0,1080,1051.2);
+   g.save();g.translate(-8,1030);g.rotate(-.036);
+   rect(0,0,1170,490,'#fffcec');
+   for(let i=0;i<31;i++)rect(i*38,0,2,480,'#bedfeb7a');
+   for(let i=0;i<13;i++)rect(0,i*38,1160,2,'#bedfeb7a');
+   rect(53,0,3,490,'#f39980a8');
+   function line(s,x,y,size,color,weight=900,max=580){
+    g.font=weight+' '+size+'px "PingFang SC","Microsoft YaHei",sans-serif';g.fillStyle=color;g.strokeStyle=color;g.lineWidth=size*.025;g.lineJoin='round';g.fillText(s,x,y,max);g.strokeText(s,x,y,max)
+   }
+   line(clear?'下课了，没被抓！':'我被猫没收手机了',80,105,57,ink);
+   line('偷玩了 '+points+' 秒',76,230,86,red,950,595);
+   line('长按扫码，同一局你能撑多久？',82,332,42,ink,730,580);
+   g.restore();
+   const k=Math.floor(382/(grid.length+8)),width=k*(grid.length+8),x=865-Math.floor(width/2),y=1207-Math.floor(width/2);
+   rect(x-3,y+5,width+9,width+9,'#2b1f2038');rect(x,y,width,width,'#fff');
+   grid.forEach((row,j)=>row.forEach((fill,i)=>{if(fill)rect(x+(i+4)*k,y+(j+4)*k,k,k,'#101220')}));
+   pic.src=download.href=c.toDataURL('image/png');pic.hidden=download.hidden=false;
+   text('#share-instruction','长按存图，发给同桌扫码。猫会按同样的节奏回头。')
+  }catch{if(id===drawing)text('#share-instruction','战绩图暂时没加载出来，复制下方链接也能玩同一局。')}
+ }
+ $('#challenge-pal').onclick=()=>{
   const link=new URL(location.pathname,location.origin);link.searchParams.set('fish','1');link.searchParams.set('beat',String(Math.floor(score/10)));link.searchParams.set('caught',won?'0':'1');link.searchParams.set('seed',String(roundSeed));
-  try{await navigator.clipboard.writeText(link.href);text('#challenge-pal','链接已复制');desk.toast('已复制这局的链接，发给同桌比一比。')}
-  catch{const el=$('#copy-help input');$('#copy-help').hidden=false;el.value=link.href;el.focus();el.select();el.setSelectionRange(0,el.value.length)}
+  addr.value=link.href;pic.hidden=download.hidden=true;text('#repeat-copy','复制挑战链接');text('#share-instruction','正在写挑战书…');
+  sheet.showModal();sheet.scrollTop=0;makeCard(link.href,seconds(Math.floor(score/10)),won,++drawing)
  };
  window.recessRoom={open,leave:()=>leave(false)};
  if(!['trial','ending','play','study'].some(k=>query.get(k)==='1')&&query.get('src')!=='share'&&desk.canPlay())open();

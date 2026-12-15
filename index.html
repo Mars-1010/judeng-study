@@ -5,7 +5,7 @@
 <meta property="og:title" content="上课偷玩手机｜猫一回头就松手"><meta property="og:description" content="上课就 15 秒，你能偷玩几秒？被猫老师逮了就回来陪我自习。"><meta property="og:image" content="https://mars-1010.github.io/judeng-study/challenge.jpg"><meta property="og:type" content="website">
 <link rel="icon" href="./favicon.svg"><link rel="preload" href="./teacher.webp" as="image"><link rel="stylesheet" href="./style.css?v=5">
 <script defer src="./camera.js?v=5"></script><script defer src="./verdict.js?v=5"></script><script defer src="./studio.js?v=6"></script>
-<link rel="stylesheet" href="./recess.css?v=6"><script defer src="./recess.js?v=6"></script>
+<link rel="stylesheet" href="./recess.css?v=7"><script defer src="./qr.js?v=7"></script><script defer src="./recess.js?v=7"></script>
 </head><body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs"><defs>
 <symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16m12-16v16M2 9h4m12 0h4M2 15h4m12 0h4M10 9l5 3-5 3z"/></symbol>
@@ -60,7 +60,7 @@
   <div id="record-line"></div>
   <div class="result-acts"><button id="retry">再来一局</button><button id="challenge-pal">挑战同桌</button></div>
   <button id="earn-pass">自习 1 分钟，领免抓券</button>
-  <div id="copy-help" hidden><input type="text" readonly aria-label="发给朋友的挑战链接"><span>长按复制，发给同桌</span></div>
+
  </div>
  <div id="paperbits" aria-hidden="true"></div>
  <button id="arc-ticket" type="button" hidden>免抓券 ×1</button>
@@ -92,6 +92,13 @@
 </div>
 <dialog id="modal" aria-labelledby="heading"><div class="modal-top"><img src="./favicon.svg" width="29" height="27" alt=""><h2 id="heading"></h2><button class="cameraTop" data-act="turnoff">关镜头</button><button class="x" aria-label="关闭" data-act="close"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
 <dialog id="cinema" aria-labelledby="filmHeading"><div class="modal-top"><svg aria-hidden="true"><use href="#film"/></svg><h2 id="filmHeading">结局放映室</h2><button class="cameraTop" data-act="filmCamOff">关镜头</button><button class="x" aria-label="关闭放映室" data-act="filmExit"><svg aria-hidden="true"><use href="#close"/></svg></button></div><div id="filmBody"></div></dialog>
+<dialog id="challenge-sheet" aria-labelledby="share-score-title">
+ <div class="share-top"><h2 id="share-score-title">同桌挑战书</h2><button id="hide-sheet" aria-label="关闭挑战书"><svg><use href="#close"/></svg></button></div>
+ <img id="share-pic" alt="本局战绩和同一局的挑战二维码" hidden>
+ <p id="share-instruction" role="status">正在写挑战书…</p>
+ <div class="share-bottom"><a download="猫老师-同桌挑战书.png" id="save-sheet" hidden>保存战绩图</a><button id="repeat-copy">复制挑战链接</button></div>
+ <div id="copy-help"><input type="text" readonly aria-label="发给朋友的挑战链接"></div>
+</dialog>
 <div id="toast" hidden role="status"></div>
 <noscript>请启用 JavaScript 后开始自习。</noscript>
 </body></html>
