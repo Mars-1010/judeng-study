@@ -1440,7 +1440,8 @@
         let W, H, S, X, Y, worldW, worldH, dpr, buttons = [], round = null, mode = "loading", paused = false, sleeping = false, destroyed = false;
         let clock = 0, last = api.now(), mouse = null, downKey = "", burst = [], toss = [], message = "", msgEnd = 0, shakeTime = -1e3, headTime = -1e3, wrong = -1, wrongT = 0;
         let grin = 0, scoreTime = -1e3, flash = -1e3, beatMark = -1e3, queuedShare = null, joke = 0, stop, loop, previous = -1, lastSound = -999, firstDraw = 0;
-        let muted = !!api.get("quiet"), best = Number(api.get("best")) || 0;
+        let soundMode = api.get("quiet") ? "off" : api.get("effectsOnly") ? "fx" : "all", soundTipUntil = 0, best = Number(api.get("best")) || 0;
+        const soundTicks = {}, soundLabels = { all: "\u97F3\u4E50\u548C\u97F3\u6548\u5DF2\u5F00\u542F", fx: "\u53EA\u7559\u97F3\u6548", off: "\u5168\u90E8\u9759\u97F3" };
         const query = api.query || {};
         let rival = toNumber(query.beat, 0, 99999), keySeed = toNumber(query.seed, 1, 2147483646);
         const school = new School(api), art = classroom.make({ c, rect, line, oval, label, food, cat, pill, badge, iconButton, table, tray, talk, target, imgs, loaded, school });
@@ -1764,13 +1765,24 @@
           img.src = api.path + "assets/" + k + (k === "room" ? ".jpg" : ".png");
         }
         function beat() {
-          return Math.sin(clock * Math.PI * 2 / 400);
+          return Math.sin(clock * Math.PI * 2 * 112.5 / 6e4);
         }
         function snd(s) {
-          if (!muted) api.sound(s);
+          if (soundMode === "off" || sleeping || clock - soundTicks[s] < 32) return;
+          soundTicks[s] = clock;
+          api.sound(s);
         }
         function music2() {
-          api.music(!muted && !paused && !sleeping && mode === "game" && round && !round.end);
+          api.music(soundMode === "all" && !paused && !sleeping && mode === "game" && round && !round.end);
+        }
+        function cycleSound() {
+          soundMode = soundMode === "all" ? "fx" : soundMode === "fx" ? "off" : "all";
+          api.set("effectsOnly", soundMode === "fx");
+          api.set("quiet", soundMode === "off");
+          soundTipUntil = clock + 1300;
+          music2();
+          if (soundMode === "off") api.silence();
+          else snd("flip");
         }
         function newGame() {
           mode = "game";
@@ -1820,6 +1832,7 @@
           sleeping = true;
           pause();
           api.music(false);
+          api.silence();
         }
         function show(q) {
           sleeping = false;
@@ -2014,11 +2027,13 @@
           target(id, fx, fy - 4, w, h + 12);
         }
         function iconButton(id, x, y) {
+          const fx = id === "audio" && soundMode === "fx";
           rect(x - 19, y - 16, 38, 38, 13, ink, ink, 2);
-          rect(x - 19, y - 19, 38, 38, 13, cream, ink, 2.4);
-          if (id === "audio") {
+          rect(x - 19, y - 19, 38, 38, 13, fx ? yellow : cream, ink, 2.4);
+          if (fx) label("\u97F3\u6548", x, y + 1, 14, ink, 31);
+          else if (id === "audio") {
             line([x - 12, y - 4, x - 8, y - 4, x - 3, y - 9, x - 3, y + 9, x - 8, y + 4, x - 12, y + 4], ink, 1.5, true, ink);
-            if (!muted) for (const r of [6, 10]) {
+            if (soundMode === "all") for (const r of [6, 10]) {
               c.beginPath();
               c.arc(x - 1, y, r, -0.87, 0.87);
               c.strokeStyle = ink;
@@ -2373,6 +2388,14 @@
             rect(-a.size * 0.55, -a.size * 0.5, a.size * 1.2, a.size, 1, a.c);
             c.restore();
           }
+          if (soundTipUntil > clock && (mode === "home" || mode === "game" && !paused && !round.frozen)) {
+            const text = soundLabels[soundMode], w = text.length * 14 + 24, y = mode === "game" && !isCourse() ? 79 : 71;
+            c.save();
+            c.globalAlpha = Math.min(1, (soundTipUntil - clock) / 180);
+            rect(12, y - 13, w, 26, 12, ink, cream, 1.5);
+            label(text, 12 + w / 2, y + 1, 14, cream, w - 12);
+            c.restore();
+          }
           if (mode === "help" || paused) {
             buttons = [];
             if (pack || mode === "help" && !classic) art.guide(courseState());
@@ -2414,11 +2437,7 @@
           if (extra(id)) return;
           switch (id) {
             case "audio":
-              muted = !muted;
-              api.set("quiet", muted);
-              music2();
-              if (!muted) snd("flip");
-              else api.silence();
+              cycleSound();
               break;
             case "start":
               start();
@@ -2548,7 +2567,7 @@
           im.src = api.path + "assets/wide.jpg";
         }
         render();
-        return { down, release, resize, hide, show, quit, sharing, key, inspect: () => ({ mode, round, paused, buttons, worldH, X, Y, S, muted, school, visitor, practice }) };
+        return { down, release, resize, hide, show, quit, sharing, key, inspect: () => ({ mode, round, paused, buttons, worldH, X, Y, S, muted: soundMode === "off", soundMode, school, visitor, practice }) };
       }
       module.exports = init;
     }
@@ -2558,11 +2577,11 @@
   var play = require_play();
   var element = (s) => document.querySelector(s);
   var canvas = element("canvas");
-  var vol = { bgm: 0.43, flip: 0.56, bite: 0.8, win: 0.68, alert: 0.75, caught: 0.76 };
+  var vol = { bgm: 0.36, flip: 0.56, bite: 0.8, win: 0.68, alert: 0.75, caught: 0.76 };
   var tracks = {};
   var buf = {};
   var make = (n) => {
-    let a = new Audio("assets/" + n + ".mp3");
+    let a = new Audio("assets/" + n + ".mp3?v=4");
     a.preload = "auto";
     a.volume = vol[n];
     a.setAttribute("playsinline", "");
@@ -2581,12 +2600,23 @@
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         ctx = new AC();
+        try {
+          const a = tracks.bgm;
+          if (ctx.createMediaElementSource && (location.protocol !== "file:" || a.src.startsWith("data:"))) {
+            const g = ctx.createGain();
+            g.gain.value = vol.bgm;
+            g.connect(ctx.destination);
+            ctx.createMediaElementSource(a).connect(g);
+            a.volume = 1;
+          }
+        } catch (e) {
+        }
         for (const k in tracks) if (k !== "bgm") fetch(tracks[k].src).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b, (buffer) => buf[k] = buffer)).catch(() => {
         });
       } catch (e) {
       }
     }
-    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {
+    if (ctx && (ctx.state === "suspended" || ctx.state === "interrupted")) ctx.resume().catch(() => {
     });
   }
   function sound(k) {
@@ -2781,14 +2811,9 @@
   window.addEventListener("pagehide", scene.hide);
   window.addEventListener("pageshow", () => scene.show());
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      scene.hide();
-      silence();
-    } else scene.show();
+    if (document.hidden) scene.hide();
+    else scene.show();
   });
-  window.addEventListener("blur", () => {
-    scene.hide();
-    silence();
-  });
+  window.addEventListener("blur", scene.hide);
   window.addEventListener("focus", () => scene.show());
 })();
