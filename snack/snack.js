@@ -216,11 +216,750 @@
     }
   });
 
+  // project/desk.js
+  var require_desk = __commonJS({
+    "project/desk.js"(exports, module) {
+      "use strict";
+      var CAPTURE_MS = 1340;
+      var heights = [
+        [1, 1, 1, 1, 1, 1],
+        [2, 2, 2, 1, 1, 1, 1, 1, 1],
+        [2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1],
+        [3, 3, 3, 2, 2, 2, 2, 2, 2, 1, 1, 1],
+        [4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1],
+        [4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2]
+      ];
+      function roll(seed) {
+        let x = seed >>> 0;
+        return (n) => {
+          x = Math.imul(x, 1664525) + 1013904223 >>> 0;
+          return Math.floor(n * x / 4294967296);
+        };
+      }
+      function mix(a, r) {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = r(i + 1), v = a[j];
+          a[j] = a[i];
+          a[i] = v;
+        }
+        return a;
+      }
+      function board(stage, r) {
+        if (stage === 1) {
+          const a = r(2) + 1, b = 3 - a;
+          return [[a], [b], [a], [b], [a], [b]];
+        }
+        const rem = mix(heights[stage - 1].slice(), r), cols = rem.map(() => []);
+        const first = mix([0, 1, 2, 3, 4, 5, 6, 7], r), kinds = first.concat(mix(first.slice(0, 6), r));
+        const put = (i, k) => {
+          cols[i].push(k);
+          rem[i]--;
+        };
+        function ring(start, n) {
+          const order = mix(rem.map((_, i) => i), r).sort((a, b) => rem[b] - rem[a]);
+          for (let i = 0; i < n; i++) {
+            put(order[i], kinds[start + i]);
+            put(order[i], kinds[start + (i + 1) % n]);
+            put(order[n + i], kinds[start + i]);
+          }
+          for (let i = n; i < 6; i++) {
+            put(order[i], kinds[start + i]);
+            put(order[2 * i], kinds[start + i]);
+            put(order[2 * i + 1], kinds[start + i]);
+          }
+        }
+        if (stage >= 3) ring(0, stage);
+        if (stage === 6) ring(6, 3 + r(4));
+        for (let g = stage === 6 ? 12 : stage >= 3 ? 6 : 0; g < stage * 2; g++) {
+          const k = kinds[g], left = stage * 2 - g, selected = [];
+          for (let i = 0; i < cols.length; i++) if (rem[i] === left) selected.push(i);
+          const fresh = g === 0 ? 3 : g < 3 ? 2 : 1;
+          while (selected.length < 3) {
+            let top = -1, high = -Infinity, needFresh = selected.filter((i) => !cols[i].length).length < fresh;
+            for (let i = 0; i < cols.length; i++) {
+              if (!rem[i] || selected.includes(i)) continue;
+              const pile = cols[i], value = r(120) + (needFresh === !pile.length ? 400 : 0) + rem[i] * 35 - (pile[pile.length - 1] === k ? 550 : 0);
+              if (value > high) {
+                high = value;
+                top = i;
+              }
+            }
+            selected.push(top);
+          }
+          for (const i of selected) put(i, k);
+        }
+        return cols.map((a) => a.reverse());
+      }
+      var Desk = class {
+        constructor(opts = {}) {
+          const seed = Number(opts.seed);
+          this.seed = Number.isInteger(seed) && seed > 0 && seed <= 2147483646 ? seed : 1 + Math.floor(Math.random() * 2147483646);
+          this.stage = Math.max(1, Math.min(6, Math.floor(Number(opts.stage) || 1)));
+          this.cards = Array.from(new Set(Array.isArray(opts.cards) ? opts.cards : []));
+          this.emit = typeof opts.emit === "function" ? opts.emit : () => {
+          };
+          const has = (k) => this.cards.includes(k), base = this.seed ^ Math.imul(this.stage, 1705976125);
+          this.stacks = board(this.stage, roll(base ^ 419118113));
+          this.limit = has("pocket") ? 6 : 5;
+          this.undos = has("rewind") ? 3 : 1;
+          this.magnetLeft = has("magnet") ? 2 : 0;
+          this.shieldLeft = has("shield") ? 1 : 0;
+          this.buddyEvery = has("magnet") ? 2 : 3;
+          this.breakTime = 0;
+          this.biteMs = has("speed") ? 210 : 360;
+          this.time = 0;
+          this.frozen = 0;
+          this.mouth = 0;
+          this.held = false;
+          this.end = null;
+          this.total = this.stage * 2;
+          this.matched = 0;
+          this.meals = 0;
+          this.bites = 0;
+          this.strikes = 0;
+          this.tray = [];
+          this.queue = [];
+          this._pending = [];
+          this._carry = 0;
+          this._undoSpent = 0;
+          this._speedUsed = false;
+          this._pocketUsed = false;
+          this._round = 0;
+          this._random = roll(base ^ 306163134);
+          this._schedule();
+        }
+        get ready() {
+          return this.queue.length > 0;
+        }
+        get eating() {
+          return this.held && this.ready && !this.frozen && !this.end && this.moment.name !== "watch";
+        }
+        get canUndo() {
+          return !!(this.undos && this._pending.length && !this.frozen && !this.end);
+        }
+        _power(id) {
+          this.emit("power", { id });
+        }
+        _schedule() {
+          const n = this._round++, r = this._random, s = this.stage;
+          const safe = (n === 0 ? s === 1 ? 6600 : 5100 - 180 * s : 3100 - 160 * s + 200 * r(7)) + this.breakTime;
+          this.breakTime = 0;
+          const warning = 1080 - 65 * s + (n === 0 ? 100 : 0), watch = 780 + r(4) * 145;
+          const fake = s >= 2 && (n === 1 || n > 1 && r(4) < (s >= 5 ? 2 : 1));
+          this._watch = watch;
+          this._warning = warning;
+          this.moment = { name: "teach", from: this.time, end: this.time + safe, bluff: fake ? this.time + Math.min(safe - 710, 960 + 180 * r(5)) : -1 };
+        }
+        _next() {
+          const name = this.moment.name;
+          if (name === "turn") {
+            this._schedule();
+            return;
+          }
+          const next = name === "teach" ? "warning" : name === "warning" ? "watch" : "turn";
+          const d = next === "warning" ? this._warning : next === "watch" ? this._watch : 440;
+          this.moment = { name: next, from: this.time, end: this.time + d, bluff: -1 };
+          if (next === "warning") this.emit("alert", {});
+          if (next === "watch" && this.held) this._catch();
+        }
+        _finish(reason) {
+          this.end = reason;
+          this.held = false;
+          this.emit("end", { reason });
+        }
+        _magnet(k) {
+          let at = -1, index = -1, depth = Infinity;
+          for (let i = 0; i < this.stacks.length; i++) {
+            const a = this.stacks[i], j = a.lastIndexOf(k);
+            if (j >= 0 && a.length - 1 - j < depth) {
+              at = i;
+              index = j;
+              depth = a.length - 1 - j;
+            }
+          }
+          if (at < 0) return false;
+          this.stacks[at].splice(index, 1);
+          this.magnetLeft--;
+          this.emit("pull", { i: at, k });
+          this._power("magnet");
+          return true;
+        }
+        pick(i) {
+          if (this.end || this.frozen || !Number.isInteger(i) || !this.stacks[i] || !this.stacks[i].length) return false;
+          if (this.queue.length >= 2) {
+            this.emit("blocked", { reason: "queue" });
+            return false;
+          }
+          const k = this.stacks[i].pop(), last = this.tray.lastIndexOf(k), slot = last < 0 ? this.tray.length : last + 1;
+          this.tray.splice(slot, 0, k);
+          this._pending.push({ i, k });
+          this.emit("pick", { i, k, slot });
+          const n = this.tray.filter((v) => v === k).length;
+          if (n === 3 || n === 2 && this.magnetLeft > 0 && this._magnet(k)) {
+            this.tray = this.tray.filter((v) => v !== k);
+            this._pending = this._pending.filter((o) => o.k !== k);
+            this.matched++;
+            const buddy = this.matched % this.buddyEvery === 0 && this.cards.includes("buddy");
+            if (!buddy) this.queue.push(k);
+            this.emit("match", { k });
+            if (this.cards.includes("rewind") && this.cards.includes("pocket") && this.undos < 3) {
+              this.undos++;
+              this.emit("pair", { id: "pocket" });
+            }
+            if (buddy) {
+              this.meals++;
+              this.bites += 3;
+              this._power("buddy");
+              if (this.meals === this.total) this._finish("clear");
+            }
+          } else if (this.tray.length >= this.limit) {
+            if (this.undos > 0) this._undo(true);
+            else this._finish("full");
+          } else if (this.tray.length === 5 && !this._pocketUsed) {
+            this._pocketUsed = true;
+            this._power("pocket");
+          }
+          return true;
+        }
+        _undo(auto) {
+          if (!this.canUndo) return false;
+          const { i, k } = this._pending.pop();
+          this.tray.splice(this.tray.lastIndexOf(k), 1);
+          this.stacks[i].push(k);
+          this.undos--;
+          if (this._undoSpent++ > 0) this._power("rewind");
+          this.emit("undo", { auto, i, k });
+          return true;
+        }
+        undo() {
+          return this._undo(false);
+        }
+        down() {
+          if (this.end || this.frozen || this.held) return false;
+          if (!this.ready) {
+            this.emit("blocked", { reason: "empty" });
+            return false;
+          }
+          this.held = true;
+          if (this.moment.name === "watch") {
+            this._catch();
+            return false;
+          }
+          return true;
+        }
+        up() {
+          if (this.held && this.moment.name === "warning") this.emit("dodge", {});
+          this.held = false;
+        }
+        _catch() {
+          this.held = false;
+          if (this.shieldLeft) {
+            this.shieldLeft--;
+            this._power("shield");
+            if (this.cards.includes("speed")) {
+              this.breakTime = 2e3;
+              this.emit("pair", { id: "shield" });
+            }
+            return;
+          }
+          this.strikes++;
+          this.frozen = CAPTURE_MS;
+          this.emit("catch", { n: this.strikes });
+        }
+        _bite() {
+          const k = this.queue[0];
+          this.bites++;
+          if (this.biteMs === 210 && !this._speedUsed) {
+            this._speedUsed = true;
+            this._power("speed");
+          }
+          this.emit("bite", { k });
+          if (this.mouth === 3 * this.biteMs) {
+            this.queue.shift();
+            this.meals++;
+            this.mouth = 0;
+            if (!this.ready) this.held = false;
+            this.emit("combo", { k });
+            if (this.meals === this.total) this._finish("clear");
+          }
+        }
+        advance(ms) {
+          if (this.end || !Number.isFinite(ms) || ms <= 0) return;
+          const raw = ms + this._carry;
+          let left = Math.floor(raw + 1e-7);
+          this._carry = raw - left;
+          while (left > 0 && !this.end) {
+            if (this.frozen) {
+              const d2 = Math.min(this.frozen, left);
+              left -= d2;
+              this.frozen -= d2;
+              if (!this.frozen) {
+                if (this.strikes >= 2) this._finish("caught");
+                else this.emit("reprieve", {});
+              }
+              continue;
+            }
+            const eat = this.eating;
+            const d = Math.min(left, this.moment.end - this.time, eat ? this.biteMs - this.mouth % this.biteMs : Infinity);
+            this.time += d;
+            left -= d;
+            if (eat) {
+              this.mouth += d;
+              if (this.mouth % this.biteMs === 0) this._bite();
+            }
+            if (!this.end && this.time === this.moment.end) this._next();
+          }
+        }
+      };
+      module.exports = { Desk };
+    }
+  });
+
+  // project/school.js
+  var require_school = __commonJS({
+    "project/school.js"(exports, module) {
+      "use strict";
+      var CARDS = {
+        magnet: { name: "\u9694\u7A7A\u5939\u83DC", desc: "\u524D\u4E24\u6B21\u51D1\u6210\u4E00\u5BF9\uFF0C\u81EA\u52A8\u5438\u6765\u7B2C\u4E09\u4EF6", tag: "\u5438", color: "#ff889f", say: "\u7B77\u5B50\u81EA\u5DF1\u52A8\u4E86\uFF01" },
+        speed: { name: "\u4ED3\u9F20\u816E\u5E2E", desc: "\u6BCF\u53E3\u53EA\u7528 0.21 \u79D2\uFF0C\u56DE\u5934\u524D\u591A\u70AB\u4E00\u53E3", tag: "\u5FEB", color: "#ffe050", say: "\u4E00\u53E3\u4E00\u4E2A\uFF01" },
+        pocket: { name: "\u6821\u670D\u6697\u888B", desc: "\u591A\u4E00\u4E2A\u7A7A\u4F4D\uFF0C\u80FD\u591A\u85CF\u4E00\u79CD\u96F6\u98DF", tag: "\u888B", color: "#69e2cd", say: "\u8FD8\u85CF\u5F97\u4E0B\uFF01" },
+        shield: { name: "\u540C\u684C\u80CC\u9505", desc: "\u6BCF\u8282\u8BFE\u7B2C\u4E00\u6B21\u88AB\u6293\uFF0C\u540C\u684C\u66FF\u4F60\u625B", tag: "\u6321", color: "#b29aff", say: "\u662F\u6211\u56BC\u7684\uFF01" },
+        rewind: { name: "\u53CD\u6094\u6A61\u76AE", desc: "\u6BCF\u8282\u8BFE\u591A\u64A4\u56DE\u4E24\u6B21\uFF0C\u683C\u6EE1\u81EA\u52A8\u6551\u573A", tag: "\u64A4", color: "#ffaf62", say: "\u521A\u624D\u4E0D\u7B97\uFF01" },
+        buddy: { name: "\u5E72\u996D\u642D\u5B50", desc: "\u6BCF\u51D1\u9F50\u7B2C\u4E09\u4EFD\uFF0C\u540C\u684C\u76F4\u63A5\u5E2E\u4F60\u5403\u6389", tag: "\u5403", color: "#88c6ff", say: "\u8FD9\u4EFD\u6211\u5305\u4E86\uFF01" }
+      };
+      var pairs = [
+        { ids: ["magnet", "buddy"], text: "\u540C\u684C\u6539\u6210\u6BCF\u4E24\u4EFD\u5E2E\u5403\u4E00\u4EFD", say: "\u4E24\u4EFD\u5C31\u5E2E\u5403\uFF01" },
+        { ids: ["pocket", "rewind"], text: "\u6BCF\u6B21\u4E09\u6D88\u8865\u4E00\u6B21\u64A4\u56DE\uFF0C\u6700\u591A\u4E09\u6B21", say: "\u64A4\u56DE\u53C8\u957F\u51FA\u6765\u4E86\uFF01" },
+        { ids: ["speed", "shield"], text: "\u6321\u6293\u540E\uFF0C\u4E0B\u6B21\u80CC\u8EAB\u591A\u4E24\u79D2", say: "\u540C\u684C\u62D6\u4F4F\u5B83\u4E86\uFF01" }
+      ];
+      var pairFor = (k, others) => pairs.find((p) => p.ids.includes(k) && p.ids.every((v) => v === k || others.includes(v)));
+      var ids = Object.keys(CARDS);
+      var STICKERS = ["\u85AF\u6761\u6821\u957F", "\u6C49\u5821\u523A\u5BA2", "\u751C\u5708\u5929\u4F7F", "\u9E21\u817F\u5927\u4FA0", "\u6C7D\u6C34\u706B\u7BAD", "\u62AB\u8428\u4E4B\u738B"];
+      var LESSONS = ["\u5F00\u5B66\u7B2C\u4E00\u53E3", "\u62BD\u5C49\u6709\u5939\u5C42", "\u540C\u684C\u653E\u4E2A\u54E8", "\u5634\u66FF\u8BF7\u5C31\u4F4D", "\u73ED\u4E3B\u4EFB\u5DE1\u573A", "\u671F\u672B\u5927\u626B\u8361"];
+      var seed = () => 1 + Math.floor(Math.random() * 2147483646);
+      var valid = (v, min, max, d) => Number.isInteger(v) && v >= min && v <= max ? v : d;
+      function options(cards, key) {
+        const rest = ids.filter((i) => cards.indexOf(i) < 0);
+        let x = key;
+        for (let i = rest.length - 1; i > 0; i--) {
+          x = Math.imul(x, 1664525) + 1013904223 >>> 0;
+          let j = Math.floor(x / 4294967296 * (i + 1));
+          const a = rest[i];
+          rest[i] = rest[j];
+          rest[j] = a;
+        }
+        return rest.slice(0, 3);
+      }
+      var School = class {
+        constructor(api) {
+          this.api = api;
+          const old = api.get("school2") || {};
+          this.level = valid(old.level, 1, 6, 1);
+          this.seed = valid(old.seed, 1, 2147483646, seed());
+          this.cards = Array.isArray(old.cards) ? Array.from(new Set(old.cards.filter((i) => ids.includes(i)))).slice(0, 3) : [];
+          this.badges = STICKERS.map((_, i) => valid((old.badges || [])[i], 0, 2, 0));
+          this.complete = valid(old.complete, 0, 999999, 0);
+          this.pin = valid(old.pin, -1, 5, -1);
+          if (!this.badges[this.pin]) this.pin = -1;
+          this.pending = !!old.pending && !!this.badges[this.level - 1];
+          this.save();
+        }
+        get count() {
+          return this.badges.filter(Boolean).length;
+        }
+        get gold() {
+          return this.badges.filter((x) => x === 2).length;
+        }
+        get choices() {
+          return this.level === 6 ? this.cards.slice() : options(this.cards, this.seed);
+        }
+        save() {
+          const { level, seed: seed2, cards, badges, pin, pending, complete } = this;
+          this.api.set("school2", { level, seed: seed2, cards: cards.slice(), badges: badges.slice(), pin, pending, complete });
+        }
+        win(r, practice) {
+          const ix = r.stage - 1;
+          const before = this.badges[ix];
+          const stars = r.strikes === 0 && !r.undoUsed ? 2 : 1;
+          this.badges[ix] = Math.max(before, stars);
+          if (this.pin < 0 && !before && this.count === 1) this.pin = ix;
+          if (!practice && !this.pending && r.stage === this.level && r.seed === this.seed) {
+            this.pending = true;
+            if (this.level === 6) this.complete++;
+          }
+          this.save();
+          return { before, stars, better: this.badges[ix] > before };
+        }
+        next(id, replace) {
+          if (!this.pending) return false;
+          if (this.level === 6) {
+            if (!this.cards.includes(id)) return false;
+            this.cards = [id];
+            this.level = 1;
+          } else {
+            if (id === "skip" && this.cards.length === 3) {
+            } else if (!this.choices.includes(id)) return false;
+            else if (this.cards.length === 3) {
+              if (!this.cards.includes(replace)) return false;
+              this.cards[this.cards.indexOf(replace)] = id;
+            } else this.cards.push(id);
+            this.level++;
+          }
+          this.seed = seed();
+          this.pending = false;
+          this.save();
+          return true;
+        }
+        change() {
+          if (!this.pending) {
+            this.seed = seed();
+            this.save();
+          }
+        }
+      };
+      module.exports = { School, LESSONS, STICKERS, CARDS, seed, pairFor };
+    }
+  });
+
+  // project/classroom.js
+  var require_classroom = __commonJS({
+    "project/classroom.js"(exports, module) {
+      "use strict";
+      var { CARDS, LESSONS, STICKERS, pairFor } = require_school();
+      var { names } = require_round();
+      var ink = "#21192b";
+      var cream = "#fff8e0";
+      var yellow = "#ffdb33";
+      var red = "#ff4938";
+      var green = "#096342";
+      var white = "#ffffff";
+      var clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      function position(i, n, h) {
+        const cols = n > 9 ? 4 : 3, rows = Math.ceil(n / cols), w = 338 / cols, hh = (h * 0.356 - 33) / rows;
+        return { x: 26 + w * (i % cols + 0.5), y: h * 0.309 + 17 + hh * (Math.floor(i / cols) + 0.5), w, hh, size: Math.min(w * 0.93, hh * 1.03) };
+      }
+      function slot(i, n) {
+        return 195 + (i - (n - 1) * 0.5) * (n === 6 ? 56 : 64);
+      }
+      function make2(kit) {
+        const { c, rect, line, oval, label, food, cat, pill, badge, iconButton, table, tray, talk, target, imgs, loaded, school } = kit;
+        function sticker(i, x, y, w, angle, shiny) {
+          c.save();
+          c.translate(x, y);
+          c.rotate(angle || 0);
+          if (shiny) oval(0, 0, w * 0.495, w * 0.495, "#ffce34", ink, 2);
+          if (loaded["s" + i]) c.drawImage(imgs["s" + i], -w * 0.5, -w * 0.5, w, w);
+          else food([2, 1, 3, 6, 4, 0][i], 0, 0, w * 0.74, 0, true);
+          if (shiny) {
+            badge(w * 0.35, -w * 0.33, w * 0.117, -0.2);
+            badge(-w * 0.35, w * 0.32, w * 0.077, 0.1);
+          }
+          c.restore();
+        }
+        function cardIcon(id, x, y, size2) {
+          const a = CARDS[id], s = size2 / 50;
+          c.save();
+          c.translate(x, y);
+          c.scale(s, s);
+          c.rotate(-0.09);
+          rect(-22, -22, 44, 48, 9, ink);
+          rect(-22, -24, 44, 47, 9, a.color, ink, 2.5);
+          rect(-18, -20, 36, 39, 6, null, "#ffffff9a", 2);
+          if (size2 < 35) label(a.tag, 0, 1, 25, ink, 32, cream, 2);
+          else if (id === "magnet") {
+            food(2, -5, 6, 28, -0.32, true);
+            for (const off of [-1, 1]) {
+              const pts = [-7 + off * 4, 7, 15 + off * 6, -18];
+              line(pts, ink, 4.6);
+              line(pts, off < 0 ? "#ffe33d" : "#f57634", 2);
+            }
+            badge(-13, -13, 5, 0.12);
+          } else if (id === "speed") {
+            oval(-9, -8, 6, 6, "#d48537", ink, 1.6);
+            oval(9, -8, 6, 6, "#d48537", ink, 1.6);
+            oval(0, 1, 14, 13, "#dc913f", ink, 1.6);
+            for (const side of [-1, 1]) {
+              oval(side * 9, 6, 9, 8, cream, ink, 1.2);
+              oval(side * 6, -3, 2.2, 2.7, ink);
+              oval(side * 11, 5, 3, 2, "#ffa577");
+            }
+            oval(0, 2, 2.8, 2, ink);
+            rect(-2, 5, 4, 5, 1, white, ink, 1);
+          } else if (id === "pocket") {
+            food(1, 0, -6, 33, -0.19, true);
+            line([-15, -3, 15, -3, 13, 11, 0, 17, -13, 11], ink, 2, true, "#2d8ae2");
+            line([-14, 0, 14, 0], cream, 1.6);
+            badge(0, 7, 6, 0.1);
+          } else if (id === "shield") {
+            line([0, -18, -16, -11, -14, 5, -10, 11, 0, 18, 10, 11, 14, 5, 16, -11], ink, 2, true, cream);
+            line([0, -14, -12, -9, -9, 6, 0, 14, 9, 6, 12, -9], ink, 1.4, true, "#7057d9");
+            badge(0, -2, 9, 0.15);
+          } else if (id === "rewind") {
+            c.rotate(-0.54);
+            rect(-17, -10, 32, 21, 5, "#ff7098", ink, 2);
+            rect(-17, -10, 13, 21, 4, cream, ink, 2);
+            rect(-6, -10, 9, 21, 1, "#6ecade", ink, 1.2);
+            c.rotate(0.54);
+            line([-15, 13, -9, 13], ink, 1.8);
+            line([-6, 15, -3, 14], ink, 1.6);
+          } else {
+            food(1, -6, -4, 31, -0.16, true);
+            food(6, 7, 4, 29, 0.18, true);
+            badge(11, -13, 5, 0.22);
+          }
+          c.restore();
+        }
+        function panel2(x, y, w, h, bg) {
+          rect(x, y + 6, w, h, 24, ink, ink, 3);
+          rect(x, y, w, h, 24, bg || cream, ink, 3);
+        }
+        function board(s) {
+          const { h, clock, r, f, beat, burst, toss, msg, shout, matchedAt, signals } = s;
+          const danger = ["watch", "warning"].includes(r.moment.name), watch = r.moment.name === "watch";
+          const up = r.queue.length > 0, full = r.queue.length >= 2, first = r.stage === 1, room = r.limit - r.tray.length;
+          const last = r.meals === r.total - 1;
+          cat(f[0], f[1], 193, h * 0.073, h * 0.342);
+          if (danger) {
+            rect(-s.marginX, -s.marginY, 390 + s.marginX * 2, h + s.marginY * 2, 0, watch ? "#ff321c38" : "#ff831419");
+            for (let j of [-1, 1]) {
+              line([195 + j * 88, h * 0.196, 195 + j * 103, h * 0.173], yellow, 5);
+              line([195 + j * 90, h * 0.214, 195 + j * 114, h * 0.208], yellow, 5);
+            }
+          }
+          iconButton("audio", 31, 30);
+          iconButton("pause", 359, 30);
+          rect(60, 12, 270, 36, 15, cream, ink, 2.6);
+          badge(79, 30, 10, 0.1);
+          label("\u7B2C " + r.stage + " \u8BFE", 122, 31, 16, ink, 66);
+          line([163, 19, 163, 40], "#cfac75", 1.5);
+          label("\u5403\u6389 " + r.meals + " / " + r.total + " \u4EFD", 229, 31, 16, green, 112);
+          for (let j = 0; j < 2; j++) {
+            c.save();
+            c.translate(292 + j * 21, 30);
+            c.scale(0.7, 0.73);
+            c.beginPath();
+            c.moveTo(0, 11);
+            c.bezierCurveTo(-23, -4, -7, -16, 0, -6);
+            c.bezierCurveTo(7, -16, 23, -4, 0, 11);
+            c.fillStyle = j < 2 - r.strikes ? red : "#d2c8b8";
+            c.fill();
+            c.strokeStyle = ink;
+            c.lineWidth = 1.6;
+            c.stroke();
+            c.restore();
+          }
+          const txt = danger ? watch ? "\u5634\u6CA1\u52A8\u5427\uFF1F" : r.held ? "\u5FEB\u677E\u624B\uFF01" : "\u5618\uFF01\u522B\u56BC\uFF01" : f[0] === "turn" ? "\u55EF\uFF1F" : r.held ? "\u8C01\u5728\u56BC\uFF1F" : last && up ? "\u6700\u540E\u4E00\u4EFD\uFF01" : r.meals ? "\u522B\u4EE5\u4E3A\u6211\u778E\u3002" : first ? "\u770B\u9ED1\u677F\uFF01" : "\u4F60\u85CF\u54EA\u513F\u4E86\uFF1F";
+          talk(txt, 75, h * 0.166, 113, -0.08, danger);
+          if (r.cards.length) {
+            r.cards.forEach((k, i) => {
+              const x = 341 - i * 31;
+              cardIcon(k, x, h * 0.154 + i % 2 * 4, 30);
+            });
+            label("\u770B\u88C5\u5907", 337 - (r.cards.length - 1) * 14, h * 0.154 + 31, 13, cream, 91, ink, 3);
+            target("pack", 245, h * 0.154 - 25, 134, 70);
+          } else {
+            label("\u672C\u8BFE\u8D34\u7EB8", 326, h * 0.123, 13, cream, 87, ink, 3);
+            sticker(r.stage - 1, 325, h * 0.19, 57, -0.1, false);
+          }
+          table(h * 0.277, h);
+          tray(h * 0.309, h * 0.356);
+          const n = r.stacks.length;
+          const remaining = r.stacks.reduce((a, b) => a + b.length, 0);
+          const headline = watch ? "\u53EA\u80FD\u62FF\uFF0C\u4E0D\u80FD\u5403" : danger ? "\u732B\u8981\u56DE\u5934\uFF0C\u677E\u624B\uFF01" : full ? "\u5634\u91CC\u585E\u6EE1\u4E86\uFF0C\u5148\u5403\uFF01" : msg || (!remaining ? "\u6E05\u76D8\u4E86\uFF0C\u628A\u5634\u91CC\u7684\u5403\u6389\uFF01" : room === 1 ? "\u53EA\u5269\u4E00\u683C\uFF0C\u627E\u4E00\u5BF9\u7684\u7B2C\u4E09\u4E2A\uFF01" : first ? "\u70B9\u4E09\u4E2A\u76F8\u540C\u7684\u96F6\u98DF" : r.magnetLeft ? "\u70B9\u4E24\u4EF6\u76F8\u540C\u7684\uFF0C\u7B77\u5B50\u5E2E\u4F60\u5939\uFF01" : r.stage >= 3 && !r.matched ? "\u5148\u62FF\u4E00\u4EF6\uFF0C\u7FFB\u51FA\u5E95\u4E0B\u7684\u7B2C\u4E09\u4EF6" : "\u62FF\u8D70\u4E0A\u5C42\uFF0C\u770B\u770B\u5E95\u4E0B\u85CF\u4E86\u5565");
+          const hw = clamp(headline.length * 17 + 32, 168, 342);
+          rect(195 - hw * 0.5, h * 0.289 - 16, hw, 32, 14, danger ? red : yellow, ink, 2.5);
+          label(headline, 195, h * 0.289, 16, danger ? white : ink, hw - 16);
+          for (let i = 0; i < n; i++) {
+            const a = r.stacks[i], p = position(i, n, h);
+            const depth = a.length, hi = a[depth - 1], x = p.x, y = p.y, sz = p.size;
+            if (!depth) {
+              oval(x, y, sz * 0.32, sz * 0.19, "#dfbd7630");
+              continue;
+            }
+            const tilt = 0.13 * Math.sin(r.seed * 0.23 + i * 13), sway = Math.sin(clock / 370 + i) * 0.018;
+            const match = r.tray.filter((v) => v === hi).length;
+            if (match >= 2 || first && match > 0 || first && !r.meals && !r.tray.length && hi === 2 && !up) {
+              oval(x, y, sz * 0.53, sz * 0.46, "#ffdd5866", "#ffa511", 2.1 + beat);
+            }
+            if (depth > 1) {
+              food(a[depth - 2], x + sz * 0.155, y + sz * 0.128, sz * 0.835, tilt + 0.42, true, 0.94);
+              oval(x - 4, y + sz * 0.16, sz * 0.39, sz * 0.2, "#3f160f40");
+            }
+            const bump = signals[i] === void 0 ? 0 : Math.max(0, 1 - (clock - signals[i]) / 240);
+            food(hi, x - (depth > 1 ? sz * 0.078 : 0), y - (depth > 1 ? sz * 0.08 : 0) - bump * 7, sz * (1 + 0.12 * bump), tilt + sway, true);
+            if (depth > 1) {
+              const tx = x + sz * 0.334, ty = y + sz * 0.285;
+              oval(tx, ty, 11, 11, ink);
+              label(depth, tx, ty, 13, white, 18);
+            }
+            target("piece" + i, x - p.w / 2 + 1, y - p.hh / 2 + 1, p.w - 2, p.hh - 2);
+          }
+          const slotY = h * 0.74, interval = r.limit === 6 ? 56 : 64, sw = Math.min(h * 0.069, interval - 5);
+          rect(15, slotY - sw * 0.5 - 6, 360, sw + 12, 17, "#533640", ink, 2.3);
+          for (let i = 0; i < r.limit; i++) {
+            const x = slot(i, r.limit), lastSlot = i === r.limit - 1;
+            rect(x - sw / 2, slotY - sw / 2, sw, sw, 12, lastSlot && room === 1 ? "#ffae88" : cream, "#231626", 2);
+            if (i < r.tray.length) food(r.tray[i], x, slotY, sw * 0.95, -0.07, true);
+            else if (lastSlot && room === 1) label("!", x, slotY + 1, 26, "#ad171b", 26);
+            else oval(x, slotY, 4, 4, "#e5cc94");
+          }
+          for (const a of toss) {
+            const t = clamp((clock - a.born) / 210, 0, 1), u = 1 - (1 - t) * (1 - t);
+            food(a.k, a.x + (a.tx - a.x) * u, a.y + (a.ty - a.y) * u - 47 * Math.sin(t * Math.PI), a.n * (1 - 0.25 * t), t * 1.8, false);
+          }
+          if (clock - matchedAt < 480) {
+            const t = (clock - matchedAt) / 480;
+            c.save();
+            c.globalAlpha = Math.min(1, 2 - 2 * t);
+            label(shout, 195, h * 0.557 - t * 55, 33, yellow, 332, ink, 7);
+            c.restore();
+          }
+          const by = h * 0.878, buttonText = watch ? "\u522B\u52A8\u5634\uFF01" : danger ? "\u5148\u677E\u624B\uFF01" : r.held ? "\u56BC\u56BC\u56BC\uFF01" : up ? "\u6309\u4F4F\u5077\u5403" : "\u51D1\u4E09\u4EF6\u518D\u5403";
+          pill("undo", 61, by, 92, 53, "\u64A4\u56DE " + r.undos, r.canUndo ? cream : "#dfd2bf", 16);
+          pill("eat", 246, by, 251, 54, buttonText, danger ? red : up ? yellow : cream, up ? 22 : 18);
+          if (up) {
+            for (let j = 0; j < r.queue.length; j++) food(r.queue[j], 146 + j * 27, by - 1, 32, 0.08, false);
+            const progress = clamp(r.mouth / (r.biteMs * 3), 0, 1);
+            rect(144, by + 14, 208, 5, 3, "#bd812d");
+            rect(144, by + 14, 208 * progress, 5, 3, green);
+          }
+          const desc = watch ? "\u732B\u76EF\u7740\u65F6\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u51D1\u4E09\u4EF6" : danger ? "\u7B49\u5B83\u8F6C\u56DE\u53BB\u518D\u6309" : up ? full ? "\u5DF2\u6512\u4E24\u4EFD\uFF0C\u957F\u6309\u53EF\u4EE5\u4E00\u53E3\u6C14\u5403\u5B8C" : "\u6309\u4F4F\u5403\uFF0C\u732B\u4E00\u56DE\u5934\u5C31\u677E\u624B" : room === 1 ? "\u51D1\u4E0D\u6210\u4E09\u4EF6\u5C31\u4F1A\u585E\u6EE1\uFF0C\u8BD5\u8BD5\u64A4\u56DE" : first ? "\u4E09\u4E2A\u4E00\u6837\u7684\u4F1A\u81EA\u52A8\u51D1\u6210\u4E00\u4EFD" : r.undos ? "\u683C\u5B50\u6EE1\u4E86\u4F1A\u81EA\u52A8\u7528\u6389\u4E00\u6B21\u64A4\u56DE" : "\u522B\u628A\u683C\u5B50\u585E\u6EE1\uFF0C\u64A4\u56DE\u7528\u5B8C\u4E86";
+          label(desc, 195, h * 0.961, 15, ink, 357, cream, 4);
+        }
+        function result(s) {
+          const { r, h, clock, win, practice, at, friend } = s;
+          const yes = r.end === "clear", last = r.stage === 6;
+          const time = clock - at;
+          const a = clamp(time / 500, 0, 1);
+          const title = yes ? friend ? "\u540C\u684C\u8FD9\u76D8\uFF0C\u62FF\u4E0B\uFF01" : practice ? "\u8865\u8003\u901A\u8FC7\uFF01" : last ? "\u5168\u73ED\u7684\u96F6\u98DF\uFF0C\u6BD5\u4E1A\u4E86\uFF01" : "\u7B2C " + r.stage + " \u8BFE\uFF0C\u6E05\u76D8\uFF01" : r.end === "full" ? "\u53E3\u888B\u6491\u7206\u4E86\uFF01" : "\u6293\u5230\u73B0\u884C\uFF01";
+          table(h * 0.456, h);
+          label(title, 195, h * 0.099, 34, yellow, 357, ink, 7, "900");
+          if (yes) {
+            const x = 195, y = h * 0.303;
+            for (let j = 0; j < 11; j++) {
+              const an = j * 6.283 / 11 + clock * 35e-5;
+              badge(x + Math.cos(an) * h * 0.169, y + Math.sin(an) * h * 0.126, j % 2 ? 6 : 10, an);
+            }
+            sticker(r.stage - 1, x, y, h * 0.329 * (0.7 + 0.3 * a + 0.12 * Math.sin(a * Math.PI)), 0.085 * Math.sin(clock * 3e-3), win.stars === 2);
+          } else cat("caught", Math.min(11, Math.floor(time / 52)), 195, h * 0.131, h * 0.457);
+          panel2(30, h * 0.456, 330, h * 0.199);
+          label(yes ? friend ? "\u540C\u684C\u6311\u6218\u6210\u529F\uFF01" : (win.better ? win.stars === 2 ? "\u91D1\u8D34\u5230\u624B\uFF01" : "\u65B0\u8D34\u7EB8\uFF01" : "\u8D34\u7EB8\u5DF2\u5165\u518C  ") + STICKERS[r.stage - 1] : "\u8FD8\u5DEE " + (r.total - r.meals) + " \u4EFD\u5C31\u80FD\u6E05\u76D8", 195, h * 0.501, 24, yes ? "#b12e1d" : ink, 307);
+          label(yes ? "\u5403\u5B8C " + r.meals + " \u4EFD   \xB7   \u88AB\u6293 " + r.strikes + " \u6B21   \xB7   " + (r.undoUsed ? "\u7528\u8FC7\u64A4\u56DE" : "\u6CA1\u7528\u64A4\u56DE") : r.end === "full" ? "\u5148\u51D1\u51FA\u4E00\u5BF9\uFF0C\u518D\u7FFB\u4E0B\u9762\u90A3\u5C42\u3002" : "\u732B\u8F6C\u5934\u65F6\u677E\u624B\uFF0C\u5634\u91CC\u7684\u8FDB\u5EA6\u4F1A\u4FDD\u7559\u3002", 195, h * 0.558, 15, ink, 298);
+          label(yes ? friend ? "\u6311\u6218\u5C40\u4E0D\u5F71\u54CD\u4F60\u7684\u95EF\u5173\u548C\u8D34\u7EB8" : practice ? "\u8D34\u7EB8\u5DF2\u4FDD\u5B58\uFF0C\u4E3B\u7EBF\u8FDB\u5EA6\u4E0D\u53D8" : last ? "\u6BD5\u4E1A\u5E26\u8D70\u4E00\u5F20\u5361\uFF0C\u4E0B\u5B66\u671F\u5F00\u5C40\u5C31\u80FD\u7528" : win.stars === 2 ? "\u96F6\u6293\u5305\uFF0C\u96F6\u64A4\u56DE\u3002\u4F60\u6709\u70B9\u4E1C\u897F\u3002" : "\u4E0D\u88AB\u6293\u3001\u4E0D\u64A4\u56DE\uFF0C\u53EF\u4EE5\u8865\u62FF\u91D1\u8D34" : "\u88C5\u5907\u90FD\u8FD8\u5728\uFF0C\u8FD9\u4E00\u8BFE\u53EF\u4EE5\u63A5\u7740\u8BD5", 195, h * 0.606, 14, green, 302);
+          pill(yes ? friend ? "learn" : practice ? "album" : "draft" : "redo", 195, h * 0.738, 296, 51, yes ? friend ? "\u53BB\u6211\u7684\u95EF\u5173" : practice ? "\u56DE\u8D34\u7EB8\u518C" : last ? "\u6311\u4E00\u5F20\u6BD5\u4E1A\u793C\u7269" : "\u62BD\u4E09\u5F20\uFF0C\u6311\u4E00\u5F20\uFF01" : "\u539F\u76D8\u518D\u6765\u4E00\u6B21", red, 21);
+          if (yes && !practice) pill("album", 113, h * 0.842, 140, 40, "\u8D34\u7EB8\u518C " + school.count + "/6", cream, 16);
+          else if (yes || friend) pill(yes ? "redo" : "learn", 113, h * 0.842, 140, 40, yes ? "\u539F\u76D8\u518D\u6765" : "\u6211\u7684\u95EF\u5173", cream, 16);
+          else pill("reroll", 113, h * 0.842, 140, 40, "\u6362\u76D8\u8BD5\u8BD5", yellow, 17);
+          pill("courseShare", 276, h * 0.842, 146, 40, "\u53EB\u540C\u684C\u6765", yellow, 17);
+          pill("home", 195, h * 0.938, 139, 34, "\u56DE\u5230\u6559\u5BA4", cream, 15);
+        }
+        function draft(s) {
+          const { h, replace, clock } = s, done = school.level === 6, swap = school.cards.length === 3 && !done;
+          table(h * 0.329, h);
+          label(done ? "\u6BD5\u4E1A\u5E26\u8D70\u4E00\u5F20\uFF01" : "\u8BFE\u95F4\uFF01\u6311\u4EF6\u88C5\u5907", 195, h * 0.087, 33, yellow, 352, ink, 7);
+          label(done ? "\u5E26\u8FDB\u4E0B\u5B66\u671F\uFF0C\u7B2C\u4E00\u8BFE\u5C31\u751F\u6548" : swap ? "\u88C5\u5907\u6EE1\u4E86\u3002\u5148\u9009\u4E0B\u65B9\u8981\u6362\u6389\u7684\u5361" : "\u9009\u4E00\u5F20\u5E26\u8FDB\u7B2C " + (school.level + 1) + " \u8BFE\uFF0C\u6700\u591A\u5E26\u4E09\u5F20", 195, h * 0.152, 16, cream, 360, ink, 3);
+          const choices = school.choices;
+          choices.forEach((k, i) => {
+            const spec = CARDS[k], x = 25, y = h * (0.216 + i * 0.164), w = 340, hh = h * 0.134;
+            panel2(x, y, w, hh, cream);
+            rect(x + 10, y + 9, 72, hh - 18, 13, spec.color, ink, 2);
+            cardIcon(k, 71, y + hh / 2 + Math.sin(clock * 6e-3 + i) * 2, 64);
+            const combo = done ? null : pairFor(k, school.cards.filter((v) => !swap || v !== replace));
+            label(spec.name, 191, y + hh * (combo ? 0.24 : 0.32), 22, ink, 163);
+            label(spec.desc, 229, y + hh * (combo ? 0.535 : 0.7), 15, ink, 233);
+            if (combo) {
+              rect(113, y + hh * 0.663, 236, hh * 0.26, 9, "#bbf3c6");
+              label("\u8054\u52A8 \xB7 " + combo.text, 231, y + hh * 0.795, 13, green, 227);
+            }
+            line([x + w - 33, y + hh * 0.21, x + w - 24, y + hh * 0.3, x + w - 33, y + hh * 0.39], ink, 3);
+            target("take" + i, x, y, w, hh);
+          });
+          if (swap) {
+            label("\u5C06\u6362\u6389\u300C" + CARDS[replace].name + "\u300D\xB7 \u70B9\u5176\u4ED6\u5361\u6539\u9009", 195, h * 0.73, 15, ink, 345, cream, 4);
+            school.cards.forEach((k, i) => pill("replace" + i, 77 + i * 118, h * 0.8, 107, 38, CARDS[k].name, k === replace ? yellow : cream, 15));
+            pill("skip", 195, h * 0.915, 240, 43, "\u4FDD\u7559\u539F\u88C5\u5907\uFF0C\u53BB\u4E0B\u4E00\u8BFE", cream, 16);
+          } else {
+            label(done ? "\u516D\u5F20\u8D34\u7EB8\u5DF2\u6536\u85CF\uFF0C\u4E0D\u7528\u91CD\u65B0\u6536\u96C6" : "\u5DF2\u88C5\u5907", 195, h * 0.734, 17, ink, 343, cream, 4);
+            if (!done && school.cards.length) school.cards.forEach((k, i) => {
+              const x = 195 + (i - (school.cards.length - 1) / 2) * 123;
+              cardIcon(k, x, h * 0.809, 43);
+              label(CARDS[k].name, x, h * 0.863, 14, ink, 116, cream, 3);
+            });
+            else label(done ? "\u4E0B\u4E00\u8F6E\u6362\u76D8\u91CD\u6765\uFF0C\u8BD5\u8BD5\u5168\u5957\u91D1\u8D34\u3002" : "\u7A7A\u7A7A\u5982\u4E5F\uFF0C\u5C31\u5DEE\u4F60\u70B9\u4E00\u5F20\u3002", 195, h * 0.817, 16, green, 324, cream, 4);
+            pill("home", 195, h * 0.94, 191, 33, "\u5148\u56DE\u6559\u5BA4\uFF0C\u7A0D\u540E\u9009", cream, 15);
+          }
+        }
+        function album(s) {
+          const { h, choose, clock } = s;
+          table(h * 0.368, h);
+          label("\u732B\u8001\u5E08\u8D34\u7EB8\u518C", 193, h * 0.088, 33, yellow, 296, ink, 6);
+          iconButton("close", 351, h * 0.079);
+          label("\u5DF2\u6536\u96C6 " + school.count + " / 6   \xB7   \u91D1\u8D34 " + school.gold + " / 6", 195, h * 0.151, 16, cream, 336, ink, 3);
+          panel2(16, h * 0.202, 358, h * 0.538, "#fff9e8");
+          for (let j = 0; j < 15; j++) line([22, h * (0.224 + j * 0.035), 365, h * (0.224 + j * 0.035)], "#95cff080", 1);
+          for (let i = 0; i < 6; i++) {
+            const x = 81 + i % 3 * 114, y = h * (0.323 + Math.floor(i / 3) * 0.237), v = school.badges[i];
+            if (i === choose) rect(x - 54, y - h * 0.093, 108, h * 0.197, 15, "#ffe58a", "#d89524", 2.3);
+            if (v) sticker(i, x, y - 8, Math.min(105, h * 0.137), i === choose ? 0.07 * Math.sin(clock / 303) : -0.08 + i * 0.035, v === 2);
+            else {
+              oval(x, y - 8, 42, 40, "#eddfc0", "#c6ac77", 1.6);
+              label("?", x, y - 7, 38, "#b6996b", 59);
+            }
+            label(v ? STICKERS[i] : "\u7B2C " + (i + 1) + " \u8BFE", x, y + h * 0.071, 15, v ? ink : "#77654a", 105);
+            if (school.pin === i) {
+              badge(x + 39, y - 40, 11, 0.16);
+            }
+            target("badge" + i, x - 54, y - h * 0.093, 108, h * 0.197);
+          }
+          const has = school.badges[choose];
+          label(!has ? "\u901A\u5173\u7B2C " + (choose + 1) + " \u8BFE\uFF0C\u5C31\u80FD\u62FF\u5230\u300C" + STICKERS[choose] + "\u300D" : has === 2 ? "\u91D1\u8D34\u5230\u624B\uFF01\u672C\u8BFE\u6CA1\u88AB\u6293\uFF0C\u4E5F\u6CA1\u7528\u64A4\u56DE\u3002" : "\u4E0D\u88AB\u6293\u3001\u4E0D\u64A4\u56DE\uFF0C\u80FD\u628A\u8FD9\u5F20\u5347\u7EA7\u4E3A\u91D1\u8D34\u3002", 195, h * 0.79, 15, ink, 352, cream, 4);
+          if (has) {
+            pill("pin", 114, h * 0.867, 158, 43, school.pin === choose ? "\u4ECE\u9996\u9875\u53D6\u4E0B" : "\u8D34\u5230\u9996\u9875", yellow, 17);
+            pill("practice", 278, h * 0.867, 144, 43, has === 2 ? "\u518D\u73A9\u8FD9\u8BFE" : "\u518D\u6218\u62FF\u91D1\u8D34", red, 16);
+          } else pill("learn", 195, h * 0.867, 254, 43, school.pending ? "\u53BB\u6311\u88C5\u5907" : "\u53BB\u7B2C " + school.level + " \u8BFE", red, 18);
+          pill("close", 195, h * 0.958, 139, 30, "\u8FD4\u56DE", cream, 15);
+        }
+        function guide(s) {
+          const { h, r, pack, friend } = s, y = h * 0.5 - 234;
+          rect(-s.marginX, -s.marginY, 390 + s.marginX * 2, h + s.marginY * 2, 0, "rgba(9,23,29,.68)");
+          panel2(19, y, 352, 468);
+          iconButton("close", 333, y + 34);
+          label(pack ? "\u8FD9\u8282\u8BFE\u7684\u88C5\u5907" : "\u6E05\u7A7A\u8BFE\u684C\u600E\u4E48\u73A9\uFF1F", 179, y + 48, 23, ink, 252);
+          const rules = [["\u70B9\u4E09\u4E2A\u76F8\u540C\u7684", "\u6BCF\u51D1\u4E09\u4EF6\u5C31\u88C5\u6210\u4E00\u4EFD\uFF0C\u6700\u591A\u6512\u4E24\u4EFD\u3002"], ["\u770B\u51C6\u518D\u62FF", "\u683C\u6EE1\u81EA\u52A8\u64A4\u56DE\u3002\u6B21\u6570\u8017\u5C3D\u5C31\u8981\u91CD\u6765\u3002"], ["\u732B\u80CC\u5BF9\u4F60\uFF0C\u6309\u4F4F\u5403", "\u56DE\u5934\u5C31\u677E\u624B\uFF0C\u5634\u91CC\u7684\u8FDB\u5EA6\u8FD8\u5728\u3002"], ["\u5403\u5149\u5C31\u8FC7\u5173", "\u62FF\u8D34\u7EB8\uFF0C\u6311\u88C5\u5907\u3002\u6BCF\u5B66\u671F\u5171\u516D\u8BFE\u3002"]];
+          if (pack) {
+            r.cards.forEach((k, i) => {
+              const a = CARDS[k], cy = y + 108 + i * 99;
+              cardIcon(k, 68, cy, 51);
+              label(a.name, 222, cy - 14, 20, ink, 218);
+              label(a.desc, 222, cy + 10, 13, ink, 231);
+              const info = { magnet: "\u8FD8\u80FD\u5939 " + r.magnetLeft + " \u6B21", shield: "\u8FD8\u80FD\u6321 " + r.shieldLeft + " \u6B21", rewind: "\u53EF\u64A4\u56DE " + r.undos + " \u6B21", buddy: "\u8FD8\u5DEE " + (r.buddyEvery - r.matched % r.buddyEvery) + " \u4EFD\u89E6\u53D1", speed: "\u5403\u4E00\u4EFD\u53EA\u8981 0.63 \u79D2", pocket: "\u5171 " + r.limit + " \u4E2A\u683C\u5B50" };
+              label(info[k], 222, cy + 31, 13, green, 228);
+            });
+            const combo = r.cards.map((k) => pairFor(k, r.cards)).find(Boolean);
+            if (combo) label("\u8054\u52A8 \xB7 " + combo.text, 195, y + 365, 15, green, 306);
+            if (!r.cards.length) label("\u7B2C\u4E00\u8BFE\u8FC7\u5173\u5C31\u80FD\u6311\u88C5\u5907\u3002", 195, y + 160, 18, ink, 300);
+          } else rules.forEach((rule, i) => {
+            const cy = y + 111 + 76 * i;
+            food([2, 5, 1, 3][i], 62, cy, 49, -0.13, true);
+            label(rule[0], 212, cy - 12, 18, ink, 245);
+            label(rule[1], 211, cy + 15, 14, "#604438", 263);
+          });
+          pill(pack ? "resume" : "start", 195, y + 412, 261, 47, pack ? "\u7EE7\u7EED\u5077\u5403" : "\u61C2\u4E86\uFF0C\u5F00\u5403\uFF01", red, 19);
+        }
+        return { board, result, draft, album, sticker, guide };
+      }
+      module.exports = { make: make2, position, slot };
+    }
+  });
+
   // project/play.js
   var require_play = __commonJS({
     "project/play.js"(exports, module) {
       "use strict";
       var { Round, names } = require_round();
+      var { Desk } = require_desk();
+      var classroom = require_classroom();
+      var { School, CARDS, LESSONS, STICKERS, pairFor, seed: newSeed } = require_school();
       var ink = "#21192b";
       var cream = "#fff8e0";
       var yellow = "#ffdb33";
@@ -228,7 +967,7 @@
       var green = "#096342";
       var white = "#ffffff";
       var clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-      var sprites = ["room", "idle", "turn", "teach", "caught"].concat(names.map((v, i) => "f" + i));
+      var sprites = ["room", "idle", "turn", "teach", "caught"].concat(names.map((v, i) => "f" + i), STICKERS.map((v, i) => "s" + i));
       var foodCaption = ["\u518D\u6765\u4E00\u7247\uFF01", "\u4E00\u53E3\u95F7\uFF01", "\u560E\u5623\u8106\uFF01", "\u7CD6\u5206\u7206\u8868", "\u5428\u5428\u5428", "\u5494\u5693\uFF01", "\u771F\u9999\uFF01", "\u70AB\u6211\u5634\u91CC"];
       var toNumber = (n, lo, hi) => /^\d{1,10}$/.test(String(n)) && +n >= lo && +n <= hi ? +n : null;
       function init(api) {
@@ -239,6 +978,260 @@
         let muted = !!api.get("quiet"), best = Number(api.get("best")) || 0;
         const query = api.query || {};
         let rival = toNumber(query.beat, 0, 99999), keySeed = toNumber(query.seed, 1, 2147483646);
+        const school = new School(api), art = classroom.make({ c, rect, line, oval, label, food, cat, pill, badge, iconButton, table, tray, talk, target, imgs, loaded, school });
+        const keys = Object.keys(CARDS);
+        function parseVisit(q) {
+          const id = q && toNumber(q.desk, 1, 2147483646), level = q && toNumber(q.lesson, 1, 6);
+          if (!id || !level) return null;
+          return { seed: id, stage: level, cards: Array.from(new Set(String(q.gear || "").slice(0, 3).split("").filter((k) => /^[0-5]$/.test(k)).map((i) => keys[+i]))) };
+        }
+        let visitor = parseVisit(query), classic = !!keySeed && !visitor, practice = false, friend = false, win = null, at = 0, matchedAt = -1e4, shout = "", signals = {}, choose = 0, replace = "", returnMode = "home", pack = false, powerAt = -1e4;
+        function isCourse() {
+          return round instanceof Desk;
+        }
+        function courseState() {
+          return {
+            r: round,
+            h: worldH,
+            clock,
+            beat: beat(),
+            msg: msgEnd > clock ? message : "",
+            matchedAt,
+            shout,
+            signals,
+            burst,
+            toss,
+            marginX: X / S,
+            marginY: Y / S,
+            win,
+            at,
+            practice,
+            replace,
+            choose,
+            pack,
+            f: isCourse() ? teacherFrame() : null,
+            friend
+          };
+        }
+        function launch(stage, id, cards, trial, isFriend) {
+          mode = "game";
+          paused = false;
+          pack = false;
+          mouse = null;
+          downKey = "";
+          burst = [];
+          toss = [];
+          msgEnd = 0;
+          signals = {};
+          win = null;
+          powerAt = matchedAt = -1e4;
+          practice = !!trial;
+          friend = !!isFriend;
+          round = new Desk({ stage, seed: id, cards: cards.slice(), emit: deskEvent });
+          last = api.now();
+          music2();
+          snd("flip");
+          if (stage > 1) note(LESSONS[stage - 1] + " \xB7 \u5403\u5149 " + round.total + " \u4EFD", 1450);
+        }
+        function draft() {
+          mode = "draft";
+          paused = false;
+          pack = false;
+          burst = [];
+          toss = [];
+          replace = school.cards[0] || "";
+          music2();
+          snd("flip");
+        }
+        function learn() {
+          visitor = null;
+          classic = false;
+          if (school.pending) {
+            draft();
+            return;
+          }
+          launch(school.level, school.seed, school.cards, false, false);
+        }
+        function start() {
+          if (visitor) launch(visitor.stage, visitor.seed, visitor.cards, true, true);
+          else if (classic) newGame();
+          else learn();
+        }
+        function deskEvent(k, d) {
+          const r = round, h = worldH;
+          if (k === "pick") {
+            const p = classroom.position(d.i, r.stacks.length, h);
+            signals[d.i] = clock;
+            toss.push({ k: d.k, x: p.x, y: p.y, tx: classroom.slot(d.slot, r.limit), ty: h * 0.74, n: p.size, born: clock });
+            snd("flip");
+            confetti(p.x, p.y, 6, false);
+            msgEnd = 0;
+          } else if (k === "pull") {
+            const p = classroom.position(d.i, r.stacks.length, h);
+            signals[d.i] = clock;
+            toss.push({ k: d.k, x: p.x, y: p.y, tx: 195, ty: h * 0.74, n: p.size, born: clock });
+          } else if (k === "pair") {
+            powerAt = matchedAt = clock;
+            shout = pairFor(d.id, r.cards).say;
+            note(shout, 1200);
+            confetti(195, h * 0.58, 26, true);
+          } else if (k === "match") {
+            snd("win");
+            api.buzz("light");
+            confetti(195, h * 0.74, 31, true);
+            if (clock - powerAt > 120) {
+              shout = names[d.k] + "\u4E09\u8FDE\uFF01";
+              matchedAt = clock;
+            }
+            note("\u51D1\u9F50\u4E86\uFF0C\u6309\u4F4F\u5077\u5403\uFF01", 1070);
+          } else if (k === "undo") {
+            r.undoUsed = true;
+            toss = [];
+            signals[d.i] = clock;
+            snd("flip");
+            note(d.auto ? "\u6EE1\u4E86\uFF01\u5DF2\u81EA\u52A8\u64A4\u56DE\u4E00\u6B21" : "\u64A4\u56DE\u4E86" + names[d.k], 1150);
+          } else if (k === "power") {
+            const a = CARDS[d.id];
+            powerAt = matchedAt = clock;
+            shout = d.id === "buddy" && r.buddyEvery === 2 ? "\u8FD9\u4EFD\u4E5F\u5F52\u6211\uFF01" : a.say;
+            note(a.name + "\u751F\u6548\u4E86", 1050);
+            confetti(189, h * 0.5, 23, true);
+            snd("win");
+          } else if (k === "blocked") {
+            note(d.reason === "queue" ? "\u5148\u6309\u4F4F\u5403\u6389\u4E00\u4EFD" : "\u5148\u70B9\u4E09\u4E2A\u4E00\u6837\u7684\uFF01", 1070);
+            snd("flip");
+          } else if (k === "bite") {
+            snd("bite");
+            confetti(250, h * 0.84, 14, false);
+            api.buzz("light");
+            note(foodCaption[d.k], 410);
+          } else if (k === "combo") {
+            snd("win");
+            confetti(227, h * 0.67, 28, true);
+            note("\u5403\u5B8C " + r.meals + " \u4EFD\uFF0C\u8FD8\u5269 " + (r.total - r.meals) + " \u4EFD", 1e3);
+          } else if (k === "end") {
+            mouse = null;
+            downKey = "";
+            paused = false;
+            mode = "result";
+            at = clock;
+            toss = [];
+            msgEnd = 0;
+            music2();
+            if (d.reason === "clear") {
+              if (friend) win = { before: 0, stars: r.strikes || r.undoUsed ? 1 : 2, better: false };
+              else win = school.win(r, practice);
+              snd("win");
+              confetti(195, h * 0.39, 80, true);
+            } else if (d.reason === "full") snd("caught");
+          } else event(k, d);
+        }
+        function courseInvite() {
+          const r = isCourse() ? round : null;
+          const s = r ? r.stage : visitor ? visitor.stage : school.level;
+          const id = r ? r.seed : visitor ? visitor.seed : school.seed;
+          const cards = r ? r.cards : visitor ? visitor.cards : school.cards;
+          return { title: "\u7B2C " + s + " \u8BFE\uFF0C\u732B\u4E00\u56DE\u5934\u5C31\u677E\u624B\u3002\u80FD\u628A\u8FD9\u684C\u96F6\u98DF\u5403\u5149\u5417\uFF1F", lesson: s, desk: id, gear: cards.map((k) => keys.indexOf(k)).join(""), beat: null };
+        }
+        function openAlbum() {
+          returnMode = mode === "result" ? "result" : "home";
+          choose = returnMode === "result" && round && !friend ? round.stage - 1 : school.pin >= 0 ? school.pin : 0;
+          mode = "album";
+          snd("flip");
+        }
+        function extra(id) {
+          if (id.startsWith("piece") && mode === "game" && !paused && isCourse()) {
+            round.pick(+id.slice(5));
+            return true;
+          }
+          if (id.startsWith("badge") && mode === "album") {
+            choose = +id.slice(5);
+            snd("flip");
+            return true;
+          }
+          if (id.startsWith("replace") && mode === "draft") {
+            replace = school.cards[+id.slice(7)];
+            snd("flip");
+            return true;
+          }
+          if ((id.startsWith("take") || id === "skip") && mode === "draft") {
+            const k = id === "skip" ? id : school.choices[+id.slice(4)];
+            if (school.next(k, replace)) {
+              learn();
+              if (k !== "skip") {
+                note("\u5DF2\u88C5\u5907\u300C" + CARDS[k].name + "\u300D", 1750);
+                confetti(308, worldH * 0.159, 18, false);
+              }
+            }
+            return true;
+          }
+          switch (id) {
+            case "classic":
+              classical();
+              break;
+            case "learn":
+              learn();
+              break;
+            case "undo":
+              if (!round.undo()) note(round.undos ? "\u8FD8\u6CA1\u6709\u80FD\u64A4\u56DE\u7684\u96F6\u98DF" : "\u64A4\u56DE\u6B21\u6570\u7528\u5B8C\u4E86", 900);
+              break;
+            case "draft":
+              draft();
+              break;
+            case "album":
+              openAlbum();
+              break;
+            case "pin":
+              school.pin = school.pin === choose ? -1 : choose;
+              school.save();
+              snd("win");
+              back();
+              break;
+            case "practice":
+              launch(choose + 1, newSeed(), school.cards, true, false);
+              break;
+            case "redo":
+              launch(round.stage, round.seed, round.cards, practice, friend);
+              break;
+            case "reroll":
+              if (!practice) school.change();
+              launch(round.stage, practice ? newSeed() : school.seed, round.cards, practice, friend);
+              break;
+            case "pack":
+              pause();
+              pack = true;
+              break;
+            case "courseShare":
+              api.share(courseInvite());
+              break;
+            case "home":
+              visitor = null;
+              classic = false;
+              keySeed = null;
+              rival = null;
+              back();
+              break;
+            case "close":
+              if (mode === "album") {
+                mode = returnMode;
+                snd("flip");
+              } else if (paused) {
+                pack = false;
+                resume();
+              } else back();
+              break;
+            default:
+              return false;
+          }
+          return true;
+        }
+        function classical() {
+          visitor = null;
+          classic = true;
+          keySeed = null;
+          rival = null;
+          newGame();
+        }
         function setSize() {
           const o = api.size(), scale = Math.min(2.75, Math.max(1, o.dpr || 1));
           W = o.width;
@@ -295,6 +1288,9 @@
           snd("flip");
         }
         function back() {
+          practice = false;
+          friend = false;
+          pack = false;
           mode = "home";
           mouse = null;
           round = null;
@@ -313,6 +1309,7 @@
           music2();
         }
         function resume() {
+          pack = false;
           paused = false;
           mouse = null;
           last = api.now();
@@ -327,14 +1324,25 @@
           sleeping = false;
           last = api.now();
           let seed = q && toNumber(q.seed, 1, 2147483646);
+          const incoming = parseVisit(q);
+          if (incoming && (!round || round.end) && (!visitor || visitor.seed !== incoming.seed || visitor.stage !== incoming.stage || visitor.cards.join() !== incoming.cards.join())) {
+            visitor = incoming;
+            classic = false;
+            keySeed = rival = null;
+            if (mode !== "loading") back();
+            return;
+          }
           const beat2 = q && toNumber(q.beat, 0, 99999);
           if (seed && (!round || round.end) && (seed !== keySeed || beat2 !== rival)) {
+            visitor = null;
+            classic = true;
             keySeed = seed;
             rival = beat2;
             if (mode !== "loading") back();
           }
         }
         function sharing() {
+          if (isCourse() || !round && !classic) return courseInvite();
           const end = !!(round && round.end);
           if (!round && !keySeed) keySeed = 1 + Math.floor(Math.random() * 2147483646);
           return { title: end ? "\u6211\u5728\u732B\u8001\u5E08\u773C\u76AE\u5E95\u4E0B\u5077\u5403\u4E86 " + round.bites + " \u53E3\uFF0C\u62FF\u4E86 " + round.score + " \u5206\uFF01\u4F60\u6765\uFF1F" : "\u4E0A\u8BFE\u5077\u5403\u96F6\u98DF\uFF0C\u732B\u4E00\u56DE\u5934\u5C31\u677E\u624B\uFF01", seed: round ? round.seed : keySeed, beat: end ? round.score : null };
@@ -624,12 +1632,25 @@
           iconButton("help", 356, 30);
           rect(100, 14, 190, 34, 17, cream, ink, 2.3);
           badge(119, 30, 10, -0.1);
-          label(rival !== null ? "\u540C\u684C\u62FF\u4E86 " + rival + " \u5206" : best ? "\u6700\u9AD8\u7EAA\u5F55  " + best + " \u5206" : "\u732B\u8001\u5E08\u7684 30 \u79D2\u7A81\u51FB\u8BFE", 202, 31, 14.5, ink, 151);
-          pill("start", 195, h * 0.796, 276, 58, "\u5F00 \u5403 \uFF01", red, 28);
-          label("\u51D1\u9F50\u4E09\u6837\uFF0C\u732B\u56DE\u5934\u5C31\u677E\u624B", 195, h * 0.869, 17, ink, 355, cream, 4);
-          if (api.desk) pill("desk", 112, h * 0.943, 143, 37, "\u56DE\u81EA\u4E60\u5BA4", cream, 16);
-          else pill("help", 112, h * 0.943, 143, 37, "\u600E\u4E48\u73A9", cream, 16);
-          pill("share", 278, h * 0.943, 143, 37, "\u53EB\u540C\u684C\u6765", yellow, 16);
+          const top = visitor ? "\u540C\u684C\u7684\u7B2C " + visitor.stage + " \u8BFE" : classic ? rival !== null ? "\u540C\u684C\u62FF\u4E86 " + rival + " \u5206" : "\u540C\u684C\u7684 30 \u79D2\u6311\u6218" : school.pending ? "\u8BFE\u95F4\u9009\u5361\u65F6\u95F4\uFF01" : "\u7B2C " + school.level + " \u8BFE \xB7 " + LESSONS[school.level - 1];
+          label(top, 202, 31, 14.5, ink, 152);
+          if (school.pin >= 0 && !visitor && !classic) {
+            const i = school.pin;
+            art.sticker(i, 329, h * 0.324, 79, 0.1 + 0.045 * Math.sin(clock * 5e-3), school.badges[i] === 2);
+            target("album", 285, h * 0.324 - 42, 89, 86);
+          }
+          const first = school.level === 1 && !school.complete;
+          const titleText = visitor ? "\u6311\u6218\u540C\u4E00\u684C\uFF01" : classic ? "\u63A5\u62DB\uFF01\u5077\u5403 30 \u79D2" : school.pending ? school.level === 6 ? "\u9886\u53D6\u6BD5\u4E1A\u793C\u7269" : "\u53BB\u6311\u4E00\u5F20\u88C5\u5907" : first ? "\u5F00\u5403\uFF01\u6E05\u7A7A\u8BFE\u684C" : "\u7EE7\u7EED\u7B2C " + school.level + " \u8BFE";
+          pill("start", 195, h * 0.784, 288, 56, titleText, red, 24);
+          label(classic ? "\u7167\u83DC\u5355\u51D1\u4E09\u6837\uFF0C\u732B\u56DE\u5934\u5C31\u677E\u624B" : school.pending && !visitor ? "\u8BFE\u95F4\u5956\u52B1\u5DF2\u4FDD\u5B58\uFF0C\u70B9\u4E0A\u9762\u7EE7\u7EED" : "\u51D1\u4E09\u4E2A\u4E00\u6837\u7684\uFF0C\u732B\u56DE\u5934\u5C31\u677E\u624B", 195, h * 0.858, 16, ink, 356, cream, 4);
+          if (visitor || classic) {
+            pill("learn", 111, h * 0.937, 147, 39, "\u6211\u7684\u95EF\u5173", cream, 16);
+            pill("share", 279, h * 0.937, 147, 39, "\u53EB\u540C\u684C\u6765", yellow, 16);
+          } else {
+            pill("album", 75, h * 0.937, 124, 39, "\u8D34\u7EB8\u518C " + school.count + "/6", cream, 15);
+            pill("classic", 207, h * 0.937, 119, 39, "30 \u79D2\u6311\u6218", yellow, 16);
+            pill(api.desk ? "desk" : "courseShare", 328, h * 0.937, 97, 39, api.desk ? "\u53BB\u81EA\u4E60" : "\u558A\u540C\u684C", cream, 15);
+          }
         }
         function where(item) {
           const h = worldH, T = h * 0.462 + 11, span = h * 0.337 - 22, t = clamp((clock - shakeTime) / 365, 0, 1), u = 1 - Math.pow(1 - t, 3);
@@ -819,7 +1840,14 @@
             }
             return;
           }
-          if (mode === "game") play2(h);
+          if (mode === "game") {
+            if (isCourse()) {
+              art.board(courseState());
+              if (round.frozen) capture(h);
+            } else play2(h);
+          } else if (mode === "result") art.result(courseState());
+          else if (mode === "album") art.album(courseState());
+          else if (mode === "draft") art.draft(courseState());
           else if (mode === "end") summary(h);
           else splash(h);
           for (const a of burst) {
@@ -833,7 +1861,8 @@
           }
           if (mode === "help" || paused) {
             buttons = [];
-            overlay(h);
+            if (pack || mode === "help" && !classic) art.guide(courseState());
+            else overlay(h);
           }
         }
         function step(n) {
@@ -868,6 +1897,7 @@
           return "";
         }
         function activate(id) {
+          if (extra(id)) return;
           switch (id) {
             case "audio":
               muted = !muted;
@@ -877,21 +1907,16 @@
               else api.silence();
               break;
             case "start":
+              start();
+              break;
             case "again":
               newGame();
-              break;
-            case "home":
-              back();
               break;
             case "pause":
               pause();
               break;
             case "resume":
               resume();
-              break;
-            case "close":
-              if (paused) resume();
-              else back();
               break;
             case "share":
               api.share(sharing());
@@ -920,13 +1945,13 @@
           if (mouse !== null || sleeping) return;
           api.unlock();
           step(api.now());
-          if (mode === "game" && round.frozen) return;
+          if (mode === "game" && round.frozen || mode === "result" && clock - at < 275) return;
           const p = loc(x, y);
           mouse = { id, x: p.x, y: p.y };
           downKey = hit(p);
           if (mode !== "game" || paused) return;
           if (downKey === "eat") round.down();
-          else if (!downKey && p.x > 10 && p.x < 380 && p.y > worldH * 0.46 && p.y < worldH * 0.804) downKey = "plate";
+          else if (!isCourse() && !downKey && p.x > 10 && p.x < 380 && p.y > worldH * 0.46 && p.y < worldH * 0.804) downKey = "plate";
         }
         function release(x, y, id, cancel) {
           if (!mouse || mouse.id !== id) return;
@@ -938,7 +1963,7 @@
             if (round) round.up();
             return;
           }
-          if (cancel || sleeping || mode === "game" && round.frozen) return;
+          if (cancel || sleeping || mode === "game" && round.frozen || mode === "result" && clock - at < 275) return;
           const p = loc(x, y), dist = Math.hypot(origin.x - p.x, origin.y - p.y);
           if (b === "plate" && !paused && mode === "game") {
             if (dist > 37) {
@@ -983,13 +2008,16 @@
           if (!on) return;
           if (k === "Enter" && (mode === "end" || mode === "home" || mode === "help")) {
             api.unlock();
-            newGame();
+            start();
           }
           if (k === "Escape" && mode === "game") {
             if (paused) resume();
             else pause();
           }
-          if (k === "r" && mode === "game" && !paused) round.shuffle();
+          if (k === "r" && mode === "game" && !paused) {
+            if (isCourse()) activate("undo");
+            else round.shuffle();
+          }
         }
         setSize();
         sprites.forEach(load);
@@ -1002,7 +2030,7 @@
           im.src = api.path + "assets/wide.jpg";
         }
         render();
-        return { down, release, resize, hide, show, quit, sharing, key, inspect: () => ({ mode, round, paused, buttons, worldH, X, Y, S, muted }) };
+        return { down, release, resize, hide, show, quit, sharing, key, inspect: () => ({ mode, round, paused, buttons, worldH, X, Y, S, muted, school, visitor, practice }) };
       }
       module.exports = init;
     }
@@ -1109,11 +2137,17 @@
   var save = element("#save");
   async function share(m) {
     const link = location.protocol === "file:" ? new URL("https://mars-1010.github.io/judeng-study/snack/") : new URL(location.pathname, location.origin);
-    link.searchParams.set("seed", m.seed);
-    if (m.beat !== null) link.searchParams.set("beat", m.beat);
+    if (m.lesson) {
+      link.searchParams.set("desk", m.desk);
+      link.searchParams.set("lesson", m.lesson);
+      if (m.gear) link.searchParams.set("gear", m.gear);
+    } else {
+      link.searchParams.set("seed", m.seed);
+      if (m.beat !== null) link.searchParams.set("beat", m.beat);
+    }
     addr.value = link.href;
     copy.textContent = "\u590D\u5236\u94FE\u63A5";
-    element("h2").textContent = m.beat === null ? "\u53EB\u540C\u684C\u6765\u5077\u5403" : "\u6211\u7684\u5077\u5403\u6218\u7EE9";
+    element("h2").textContent = m.lesson ? "\u53EB\u540C\u684C\u6765\u6E05\u76D8" : m.beat === null ? "\u53EB\u540C\u684C\u6765\u5077\u5403" : "\u6211\u7684\u5077\u5403\u6218\u7EE9";
     pic.hidden = true;
     save.hidden = true;
     element("dialog p").textContent = "\u957F\u6309\u56FE\u7247\u4FDD\u5B58\uFF0C\u53D1\u7ED9\u540C\u684C\u626B\u7801\u63A5\u62DB\u3002";
@@ -1151,8 +2185,8 @@
         rect(0, 730 + i * 35, 900, 1.5, "#acd2ef77");
         rect(i * 40, 720, 1.5, 340, "#acd2ef77");
       }
-      label2(m.beat === null ? "\u732B\u4E00\u56DE\u5934" : "\u4E0A\u8BFE\u5077\u5403\u4E86", 54, "#241e2b", 816);
-      label2(m.beat === null ? "\u9A6C\u4E0A\u677E\u624B\uFF01" : m.beat + " \u5206", 77, "#dc362d", 912);
+      label2(m.lesson ? "\u7B2C " + m.lesson + " \u8BFE" : m.beat === null ? "\u732B\u4E00\u56DE\u5934" : "\u4E0A\u8BFE\u5077\u5403\u4E86", 54, "#241e2b", 816);
+      label2(m.lesson ? "\u8FD9\u684C\u4F60\u6765\uFF01" : m.beat === null ? "\u9A6C\u4E0A\u677E\u624B\uFF01" : m.beat + " \u5206", 77, "#dc362d", 912);
       label2("\u957F\u6309\u626B\u7801\uFF0C\u540C\u4E00\u5C40\u4F60\u6765\u8BD5\u8BD5", 35, "#241e2b", 1001);
       const cell = Math.floor(320 / (grid.length + 8)), side = (grid.length + 8) * cell, x = 720 - Math.floor(side / 2), y = 890 - Math.floor(side / 2);
       rect(x, y, side, side, "#fff");
