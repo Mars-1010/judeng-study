@@ -216,10 +216,339 @@
     }
   });
 
+  // project/layouts.js
+  var require_layouts = __commonJS({
+    "project/layouts.js"(exports, module) {
+      "use strict";
+      module.exports = {
+        "6": [
+          "351.4.15.24.53.0.230.142.0|002704266456837713",
+          "0420.2.03.24.451.35.53.1.1|000314320447865526",
+          "24.15.4.23.5.1.03102.05.34|666671350836028147",
+          "53.35.24.1.0512.0.43.240.1|444387247625701106",
+          "14.1.05.5.0.432.24.231.350|575786050617282348",
+          "3.140.5.43.2.15.25.042.031|171738815680347256",
+          "1.45.25.04201.13.2.3.03.54|333374250346718812",
+          "43.1.15.2.2402.04.351.03.5|444570534607261628",
+          "24.2.0.03.35.5.14.43120.15|777680713430627458",
+          "25.0.34.0.1321.45.5.240.13|484447205728056137",
+          "4.25.2.13.351.032.140.54.0|414716346075532568",
+          "34.1.05201.15.24.03.4.23.5|222257340123857046",
+          "13.2.04.15.230.0.5.451.342|404802458721837736",
+          "25.14.1.452.2401.53.3.03.0|444781312403503567",
+          "251.1.04.03.45.2.34.5.1302|883826304260014758",
+          "15.340.1.5.23.24.432.0.051|118175654646080328",
+          "2.04.5.450.03.3521.13.24.1|535325701436174658",
+          "4510.13.54.2.25.13.0.3.042|000158061572824438",
+          "23.350.13.4.24.051.5.042.1|151567125800247734",
+          "2.152.54.03.340.15.2.4.031|151250168884334427",
+          "531.4.13.24.0.250.05.3.142|002802738581356645",
+          "150.23.0.4312.54.0.34.2.15|333080481613746025",
+          "03.0.1.23.1.54.4512.35.240|666248365850770318",
+          "04.1301.13.0.452.24.5.3.25|121110327540584468",
+          "53.041.24.4.352.2.03.150.1|117182237670440645",
+          "230.4.14.5.05.04.13.3.2512|888086024503467125",
+          "4520.23.051.24.0.53.1.34.1|000132257041537268",
+          "2310.04.25.3.0.1.45.53.142|000851048286712637",
+          "2.04.1.251.432.5.130.35.04|336237576440418618",
+          "5.1.3.24.430.24.0521.13.05|686086354357441627",
+          "4.23.5.04.132.3501.14.0.25|555376450364118428",
+          "0.24.1.43.34.13.5.0521.250|778718608527341435",
+          "051.5.250.23.43.0.1.34.142|020212580678384734",
+          "04.3.431.150.532.05.2.1.24|242413278463550308",
+          "230.15.34.0.1.241.452.0.53|056665221810845037",
+          "53.25.452.1.0.3.14.2301.04|777846372681220105",
+          "532.34.4.150.1.24.031.05.2|060615083461253737",
+          "532.43.14.250.1.2.04.3.051|003053886231172648",
+          "531.4.04.13.2402.3.05.15.2|442461248706730035",
+          "0.35210.23.04.4.13.24.5.15|111261583012578346",
+          "4520.241.03.1.05.3.23.5.14|000162404725618813",
+          "2.5401.032.25.04.35.1.4.13|111428162583023547",
+          "54.3.1.4.031.15.23.24.0520|888486475051624037",
+          "5.2.3.15.031.430.05.24.142|454526358403687718",
+          "23.0.04.1.45.35.1.542.2310|808508362187774245",
+          "23.1.25.351.03.04.5.1402.4|775740273043132658",
+          "25.24.1.0.53.13.45120.04.3|666520406171736458",
+          "03.4.140.04.5.231.152.35.2|223021355657604768"
+        ],
+        "7": [
+          "4512.03.24.640.53.35.1.26.0.16|000967203327913845514",
+          "13.24.05.641.13.05.5.362.260.4|313190437048787258256",
+          "261.032.1.25.150.04.36.64.4.53|031116990764435402578",
+          "251.630.5.15.06.062.34.24.13.4|003802311685415745679",
+          "140.23.351.16.64.2.052.56.0.43|032227664370941081956",
+          "642.26.15.04.3.451.0.560.23.13|001807713536752925489",
+          "4320.541.03.64.25.26.1.15.36.0|000452820935811731647",
+          "130.16.35.4.05.261.04.632.2.54|070724609245783691515",
+          "63.462.1.03.5.25.0410.15.24.36|666367209031195818457",
+          "24.562.1.25.63.43.05.0.1601.34|818148673012836590945",
+          "5.03.1.34.45.231.250.16.062.64|568881665317974042539",
+          "651.13.24.06.350.13.542.2.0.46|040461501534826923967",
+          "1.16.25.53.4602.651.34.04.03.2|444782495113526053867",
+          "15.26.0.5320.14.03.46.341.6.25|333195752300946747168",
+          "13.03.16.042.4.5.64.25.2510.36|878578021389016332946",
+          "05.34.15.13.23.062.4.640.2.561|595972394581347070216",
+          "13.651.04.2.240.362.45.13.06.5|110715075884352446269",
+          "34.061.5.230.25.14.062.6.45.13|161673469330518905248",
+          "4.13.24.03.15.3.64.2510.062.56|774713879842689026135",
+          "04.25.4.3.03.13.652.260.14.561|616769791084579028345",
+          "25.53.16.06.4.1.23.641.05.3420|979749068391082162357",
+          "1401.03.26.25.63.142.5.46.35.0|050570201493851427368",
+          "04.65.431.340.15.2.1.06.562.23|224269393007381871458",
+          "231.46.05.14.5.3402.15.03.6.26|555270073601935189246",
+          "05.0.54.26.46.64.1.132.3501.23|880812076879937452534",
+          "4.2.64.25.16.16.05.032.341.530|797986391736280245845",
+          "342.2.53.05.2.651.130.14.06.46|066223865537059789014",
+          "13.56.3402.05.15.2.26.64.0.431|222386257979004191634",
+          "03.54.26.1.041.462.65.2.13.350|409991664518083452257",
+          "05.35.24.43.132.561.260.1.0.64|434136249296550015768",
+          "54.23.26.3.6512.16.150.4.03.04|446456209148625079138",
+          "2.251.36.032.540.46.13.15.0.64|117476133260344859925",
+          "1.26.2.531.140.052.43.34.06.65|334037664758451991825",
+          "15.350.0321.54.64.2.13.2.06.46|222576160123081493489",
+          "13.5.36.24.6.2502.03.46.041.15|555863850987230619247",
+          "05.160.46.23.65.0421.1.23.5.34|555379291371014256048",
+          "631.5.25.23.04.450.16.062.14.3|006807763273945551248",
+          "360.4.23.1.24.05.05.14.631.562|090982824793856056147",
+          "26.13.54.25.1520.0.041.36.4.63|443402636162845790719",
+          "6.45.53.140.05.261.24.3.13.062|339431662145995805278",
+          "452.06.1.2.54.63.34.051.230.16|070748039271885651946",
+          "06.6.5.13.34.04.250.162.431.25|696290567770148453838",
+          "3421.230.1.45.0.14.63.56.26.05|000185350219147663978",
+          "26.04.4.640.05.23.351.1.562.13|313431266849678005859",
+          "03.24.34.651.05.26.5320.46.1.1|666150207463341257389",
+          "25.630.35.1321.54.1.46.04.0.26|313120393547026184769",
+          "3.052.460.24.23.651.14.5.13.06|151573416852360482929",
+          "63.06.0.260.43.14.54.2.351.152|313012379998865480456"
+        ],
+        "8": [
+          "241.453.07.152.6.760.17.2.06.5.3.34|003601bb1391a37252685548",
+          "3.7.261.04.052.5.37.17.650.46.1.243|2b4448853982b39670b2a167",
+          "04.053.45.2.761.1.27.3.17.5.360.642|11a17229a0abb063b4484568",
+          "041.2.07.26.3.372.7.160.15.64.453.5|00780a99a8b54a2775331526",
+          "1.3.27.34.0.053.4501.17.742.26.56.6|6565a64315706882398279ab",
+          "1.0.673.04.741.15.350.562.2.3.26.47|22629b4b433504675167aa78",
+          "6.172.35.37.4.2.54.760.1431.2.05.06|88818312731596467ab70b2a",
+          "642.04.450.5.071.15.36.2.263.7.17.3|008078668b12124245a4359a",
+          "3.5.74.07.34.26.05.1.4731.2.65.1602|88840b78224b33b56a59b16a",
+          "16.3.1.54.45.7.27.36.25.6.0413.0720|abbbb6856aa0721a07943348",
+          "6.05.34.4532.5.2.371.7.140.06.26.17|33362a358821981409ab667b",
+          "163.0.45.2.5.24.3.37.06.17.750.6412|bbb095253b0706a79a881a24",
+          "06.5.352.6713.14.2.76.3.07.150.24.4|333942372918096a806254ab",
+          "0.17.56.45.052.3.241.2.673.7.14.360|434236476aa168819bb20b58",
+          "570.26.67.4.35.3.2.063.142.1.05.741|007a02b271144a5788b3689b",
+          "07.561.370.64.253.342.0.2.1.46.7.15|11b1844b2543995357020a26",
+          "5.0712.4.17.3.65.26.35.2.74.140.063|1113a9a3b6ab56718294b057",
+          "04.2513.0.57.36.250.7.16.4.67.3.142|151531b70bb40891a2547369",
+          "751.5.36.2.2.65.07.0.473.34.160.142|00ab0515a2267a8869b8934b",
+          "05.162.16.0.5.37.2413.35.640.47.7.2|666128128957061b3804759a",
+          "06.651.3.052.47.54.1.37.1.2.2430.76|aaa7230a455b471130b39168",
+          "0.2.27.342.3.063.15.6501.5.74.46.17|777506b76853452aa939132b",
+          "15.37.2.65.36.143.072.2610.0.5.74.4|777506783440391556a126ab",
+          "6.0.3513.340.7.14.26.0.57.172.45.26|22232539a859a486b906b137",
+          "4.271.6.0.05.5.34.26.17.76.15.34230|b6bbb170643b189a1827945a",
+          "64.2.75.35210.4.16.043.1.37.26.57.0|3339135763b05968604a228a",
+          "3.740.4.36.57.052.16.27.65.1.0431.2|a1a12a513608365487475b9a",
+          "1.2.36.3.07.25.47.0.64.152.540.7613|bbb902823baa684467a95519",
+          "2.64.16.051.15.2.47.34.0.3603.572.7|99938791617a22a6b05a3434",
+          "0.47.6.540.24.251.16.76.37.3523.1.0|95953493184967185a03b267",
+          "2.473.2.650.76.04.362.15.0.341.5.17|116914bb634026799355387a",
+          "760.5412.45.04.25.173.1.0.26.3.67.3|111564812240330a85a0759b",
+          "34.2.17.6.46.07.0623.5.1.341.750.25|666b1906490342895aaa257b",
+          "2.453.1.06.3.35.16.2.07120.57.74.64|8886283807b36a1ab1995514",
+          "06.67.1.0.1421.7.453.5.24.35.270.36|4448a68241a1503a69b60b79",
+          "160.24.3.15.471.5632.3.75.0.24.07.6|5050b526195419a084347a37",
+          "54.64.073.27.360.352.061.1.7.2.1.45|224526446167a0b5b3013859",
+          "34.173.27.56.3602.0.75.4.1.64.2.051|444b524a393b66112018b079",
+          "37.16.15.25.54210.7.0.4.64.36.073.2|4443b24123a460a9a8051978",
+          "152.15.0.34.7.043.3601.2.47.5.67.26|66652016019bab073583548a",
+          "15.3.04.26.1623.34.0.7.271.4.65.570|44348a35140b88b270a6b259",
+          "1.5.35.1.65.2.460.76.24.043.072.371|669a6988b29747ab5a03b124",
+          "14.573.2.65.3601.472.74.2.0.35.06.1|444a83a04b91395115606257",
+          "65.07.24.3701.543.162.2.35.4.06.7.1|3313951a5093b25674440728",
+          "26.4.75.5602.241.07.153.6.37.34.0.1|3335a04307464b6228961958",
+          "2.06.24.76.0.4.35.6403.5.172.351.17|77714a67a689ba39b2091325",
+          "6.57.07.75.163.2.2.340.36.4.04.1521|bbb4b56313212487408a779a",
+          "47.062.3.563.24.05.24.751.6.1.3.170|15bbb700375138794614623a"
+        ],
+        "9": [
+          "5.1.460.07.341.07.7402.360.1.6.253.250|6464263535aba67ab027914827b",
+          "670.1720.34.25130.4.0.04.26.360.15.7.5|333913826359b2467011087a018",
+          "35.16.3.07.6.2.240.560.740.0510.4723.1|9991b397714a00a836a5682a678",
+          "3.46.270.150.361.7.2.0.05.14.640.57320|bbb40225b682733814a19a493ab",
+          "5.650.14.16.04.3.370.7.4610.250.2.0732|883824b813246bb9567ab190169",
+          "361.14.0520.2603.04.170.3.65.4.2.7.570|22239420073150b75b3a365b148",
+          "1.250.043.54.6720.46.2510.370.06.1.3.7|4446161328125377b6092a58467",
+          "0520.751.5.46.04.34.36030.27.670.2.1.1|6666543083450711208790681ab",
+          "6.14.270.073.5.2.7510.46.05.3620.3.140|666b1836487b1393a922950729b",
+          "541.2.152.6.0.370.740.4603.05.16.3.270|70066920739784285b5b127a56b",
+          "3.27.2.560.07.140.653.0.1420.3.7501.46|8585b812457a14aaa3663b38069",
+          "46.650.1.2710.7.143.0620.3.240.3.57.05|333526b38660105a81b4a168579",
+          "6730.3.561.140.7.240.1.36.05.05.2.4702|0b0b4071b8922789353526ab035",
+          "16.540.16.4.7530.6501.370.0.27.2.042.3|45451a57a1364b8689a02502146",
+          "24030.0.7.15.3.24.460.0712.170.36.65.5|050650719046a977783820683ab",
+          "0.3.76210.1.1703.360.57.640.2.45.05.24|222b8243a0275597b646414579a",
+          "162.240.07.04130.3.150.45.57.260.6.3.7|333053234a675627b1180809158",
+          "3501.16.64.7.0720.2.16.3.5403.0.250.47|000491602168aab8244583b4a78",
+          "740.05.673.4.5.2701.16.3.250.1620.04.3|525205a1965989608143a08927b",
+          "0.253.270.761.5720.16.350.0.340.1.4.64|42423410241668135b8539ab678",
+          "560.0.35.153.0.1.7.471.27.260.6420.340|aaa9814a7bb768357233020909b",
+          "6.340.2702.5.06.2701.1.35.74.163.0.450|25258254992179b18b0437561ab",
+          "3410.0620.05.4.25.6.56.1730.24.370.1.7|0007a1209779b11486243856179",
+          "270.45013.05.34.76.5720.1.3.640.2.0.16|1112a152b63170540859834b058",
+          "360.1.7521.05.56.2.140.043.470.2.3.670|22259612343766708b048b7a08b",
+          "14.1.670.7630.240.3.0521.57.26.4.0.350|333b563a67b684208247091624b",
+          "57032.07.140.1.25.260.4.6.051.36.3.740|000180b14842509a382b567925b",
+          "14.07.450.16.0.7.2530.64.3.5.3610.2702|6bbbb14152629a68a3a0730726a",
+          "1.06.250.0.2.6.74.342.1703.5601.350.47|888137a86bb72692a9159092a47",
+          "5.26.07.2.14030.042.3.751.16.6.350.470|44452b57a467871a0b2351894ab",
+          "76.0.3.260.642.470.170.35.5.05.14310.2|aaaa67921a7895056344304b356",
+          "370.2.1.65.263.06.0710.452.740.140.3.5|606089628975068943457173b4a",
+          "153.7.340.170.061.540.652.07.3.4.2.260|06065208259472b4b334176a35b",
+          "2402.0.56.153.360.2.4.7.67.370.14.0510|000b1053b32a4b9834926a7849b",
+          "2.462.3.240.350.0.160.07.57.7.153.6410|b3b31616ba01735448a2a46b789",
+          "260.04.540.2.1.053.351.7.1.67.470.3602|b0b09b513b6256a52a17902a468",
+          "47230.36.35.5.04.0.1.6.260.270.14.7510|0009890b12b817ba6405234a89b",
+          "4.0.2.3503.57.05.16.6410.1.762.370.240|33351a4359a4697b6778b0297ab",
+          "460.15.6720.540.3.1.251.37.0.24.7603.0|2226928b7a70a0339a034a61156",
+          "5420.340.27031.35.1.6.05.0.1.76.470.26|222672310360a10a9b01a24859b",
+          "35.15.263.5410.47.6.36020.0.04.1.270.7|66687225a602334183a9014b36a",
+          "1730.541.3.0.270.1.2602.7.64.45.350.06|05111898aa9b3a66b4660024704",
+          "250.670.5.4.04.04.1621.370.3503.7.16.2|6a6660b1a880827187945017345",
+          "740.2530.0.2.4520.17.17.6.56.36.0410.3|141484139ba12789a56a005604a",
+          "3.1.673.05.370.7602.45.041.2.160.240.5|55573a5867a9291736b2440249a",
+          "2710.5.360.1620.043.7.24.4.05.65.170.3|00a03a54806467233294b18923a",
+          "1502.7.360.3.640.560.0.1.25.47.243.071|000b6858a0242549ab193a7b245",
+          "0410.562.37.36.0.2503.650.47.1.240.7.1|000048b9795111656533256927a"
+        ],
+        "10": [
+          "271.04.760.0.35.2.54102.1703.6.361.4501.1|6667b1630a1562709298a447a2709a",
+          "26131.0.34.2510.04.57120.3.15.1.7.670.460|00078026bba41b2435375553a0935a",
+          "37031.24.45.361.06210.140.7.2.5.170.6.051|0000344b34a954127b51962803b459",
+          "1.07.2.351.740.4.2.16301.65.34.56101.0720|7a7a8a307938b14b714ba264b5937a",
+          "640.16.25.14.0.3.5.27101.4701.0.36012.753|7771374988b003aa1a80a2ab265b78",
+          "071.2.5.1532.7401.1.650.47.340.2.3610.061|333a8139662baba50647480478a04b",
+          "7.6.2610.150.5.0432.071.350.4710.241.3.16|222b31b5629859755a860378469378",
+          "4.15.3.250.04.14021.3603.671.5.2710.7.061|5554b5931504318676b979a626397b",
+          "37.24130.1.7.051.6.3.2610.170.06.542.4501|11182016803491baa7ab47597b4b78",
+          "24.06.351.64013.071.1.1.4502.7.3.270.5601|33341356239700b72b1aa774b8a24b",
+          "760.4501.1621.2.3501.571.340.2.1.073.6.04|1414591459026920a212374586bb06",
+          "0.1601.2.471.3402.1.05.5.7401.361.253.670|11160159b9383b44848baaa2467389",
+          "4730.170.361.5.3501.1.7.6421.061.250.2.04|000428b077b28197a1625494319478",
+          "0.2.261.07.560.6431.170.3.75101.142.350.4|8886936380559ba4a242571925846a",
+          "2.5.0612.07.153.7410.1.34.360.4.25101.670|aa4a641283ab287545b325a027958b",
+          "46.07.740.36.5.250.17310.04101.6.2.3.1521|6666b176213072a0385b54b977257b",
+          "35.7.16.34101.1.4721.0.05.2.6410.2630.570|33324376959aa20ba558b9107359ab",
+          "0.163.6.45.2710.1.360.2710.34.0510.5.7412|4747b471904bbb3889953a61612679",
+          "251.0.3.370.451.1403.6401.56.2.7.17.06201|bbbb1085ab6477560433563259a046",
+          "2.371.1.04.56120.150.750.4713.6.2.360.041|44452409b347b36561717a7a81b56a",
+          "2.0.6.35.05.47310.740.170.140.3.56121.261|5553975867684a1534678bab2aa0ab",
+          "26.7.35.5710.473.160.2.1.6410.0510.3.0412|333579b34412924a88bb050896b589",
+          "1.4.5412.3.06130.25.270.361.0510.740.1.67|4440a743847b696b52852228917689",
+          "270.36102.7510.0613.6.4.14.371.540.1.05.2|1116931a3401b720728a3328756028",
+          "2.3701.351.14.04.6.160.7601.053.47210.2.5|9191790a693765481347692288b127",
+          "1701.1.0420.3.5601.2531.750.341.47.06.2.6|0002901449b8682775562a54326457",
+          "07.45101.1601.3.1730.05.7.6.3.5602.241.24|1112405194506294792438aba9b12a",
+          "5401.3.27.0.17021.253.14.36.0.7510.6.4601|444382459925069b70b6157a0b904b",
+          "3.7.6720.15.25010.14.54.271.36101.063.0.4|4449a3456356b89280972271882478",
+          "241.4.64.76101.251.350.0.1620.3.170.073.5|337397a29a074553540b128a034679",
+          "6410.06.270.07.4.3.2.15230.341.75101.56.1|7979a97b126329308751a080489027",
+          "3.04310.05.6.1.2610.270.351.14.471.7.5602|11170121874b29855b3696a5bb5679",
+          "67.0431.5.051.350.741.1.2.460.2.160.37201|bbb79b13a6b411342585008a13548a",
+          "061.170.4.15.65.3602.2.27101.0431.540.3.7|771731b807545093488a9521956078",
+          "450.2.2.761.15012.1.0610.3.3403.67.57.041|444456b124808b0a396363b806789a",
+          "4.170.2.34201.05.5601.740.063.251.671.1.3|33382347584759138619650167b59a",
+          "1701.1.07.240.26013.45.0.3.341.650.5621.7|4442604102b847aa935a398053908a",
+          "0510.14.36.5610.270.0.640.7.3.451.27132.1|a4a47aaa1b28045369093261039036",
+          "16.4.2.05103.651.07.5412.7.3.36.170.24010|33335a094640938a57bb61b6b426ab",
+          "3.5.2601.351.460.672.1.04.24031.1501.07.7|8887a83094739136255524ab294289",
+          "4.342.37.0613.150.5.2710.7.651.0410.160.2|33a348a49141902638651b2769869a",
+          "4.06.16.271.1.7410.27.0.54031.3501.3.6520|8585081725498abb9b36396125b389",
+          "64.170.7.4.0530.3.35121.2.570.2610.041.16|6464841561b892a019b6a97036a489",
+          "641.360.0521.0.2.1703.251.5.361.470.7.140|22624675b209b05539a1818506819b",
+          "16.0410.350.3.763.1.07201.5.65.4.2410.271|666ba16b1a40491a8220347812a56b",
+          "05.2.4.071.5.6501.14.160.2.371.3402.76013|bbb30757b96ab395a5a7042618a359",
+          "6.2701.362.3403.1.46010.051.5.751.24.17.0|5556b5a422019281a6873391335168",
+          "0521.3.2501.670.7603.2.5.061.140.4.14.371|0202602758a089a434734bb143827b"
+        ]
+      };
+    }
+  });
+
+  // project/endless.js
+  var require_endless = __commonJS({
+    "project/endless.js"(exports, module) {
+      "use strict";
+      var layouts = require_layouts();
+      function random(key) {
+        let x = key >>> 0;
+        return (n) => {
+          x = Math.imul(x, 1664525) + 1013904223 >>> 0;
+          return Math.floor(n * x / 4294967296);
+        };
+      }
+      function mix(a, r) {
+        for (let i = a.length - 1; i > 0; i--) {
+          let j = r(i + 1), v = a[i];
+          a[i] = a[j];
+          a[j] = v;
+        }
+        return a;
+      }
+      function profile(stage) {
+        const total = stage <= 6 ? stage * 2 : stage <= 24 ? stage + 6 : 30 + Math.floor(7 * Math.log2(1 + (stage - 24) / 5));
+        const count = stage <= 6 ? 1 : Math.ceil(total / 10);
+        const plates = Array.from({ length: count }, (_, i) => Math.floor(total / count) + Number(i < total % count));
+        const f = Math.max(0, stage - 6), speed = 1 - Math.exp(-f / 11);
+        return {
+          total,
+          plates,
+          seal: stage < 8 ? 0 : Math.min(6, 1 + Math.floor((stage - 8) / 3)),
+          dark: stage >= 11 && stage % 6 === 5,
+          double: stage >= 12 && stage % 6 === 0,
+          safe: Math.round(2140 - 1140 * speed),
+          warn: Math.round(690 - 270 * speed),
+          watch: Math.round(780 + 390 * speed),
+          peek: Math.min(86, 50 + Math.floor(36 * speed))
+        };
+      }
+      function deal(stage, seed, index, profileData) {
+        const size2 = profileData.plates[index], r = random(seed ^ Math.imul(stage, 2475341747) ^ Math.imul(index + 1, 1232878225));
+        const options = layouts[size2], sample = options[r(options.length)];
+        const [sets, path] = sample.split("|");
+        const ids = mix([0, 1, 2, 3, 4, 5, 6, 7], r), places = mix(Array.from({ length: 12 }, (_, i) => i), r);
+        const stacks = places.map(() => []), locks = places.map(() => 0);
+        sets.split(".").forEach((s, i) => stacks[places[i]] = s.split("").map((ch) => ids[+ch]).reverse());
+        const route = Array.from(path, (s) => places[parseInt(s, 16)]);
+        const visited = /* @__PURE__ */ new Set(), safe = [], taken = places.map(() => 0), freq = ids.map(() => 0);
+        let m = 0;
+        for (const i of route) {
+          if (!visited.has(i) && m) safe.push([i, m]);
+          visited.add(i);
+          const a = stacks[i], k = a[a.length - 1 - taken[i]++];
+          if (++freq[k] % 3 === 0) m++;
+        }
+        const max = Math.min(4, 1 + Math.floor((stage - 8) / 4));
+        for (const [i, m2] of mix(safe, r).slice(0, profileData.seal)) locks[i] = Math.min(m2, max);
+        return { stacks, locks, route };
+      }
+      function brief(k) {
+        const p = profile(k);
+        if (p.double) return "\u7A81\u51FB\u68C0\u67E5 \xB7 \u5C0F\u5FC3\u8FDE\u7EED\u56DE\u5934";
+        if (p.dark) return "\u7184\u706F\u81EA\u4E60 \xB7 \u76EF\u4EBA\u65F6\u770B\u4E0D\u89C1\u4E0B\u5C42";
+        if (k === 7) return "\u53CC\u76D8\u4E0A\u684C \xB7 \u5148\u632A\u4E24\u4EF6\u518D\u4E09\u6D88";
+        if (k >= 8) return p.plates.length + " \u76D8 \xB7 \u5148\u4E09\u6D88\u6495\u5F00\u5C01\u6761";
+        return "\u5403\u5149 " + p.total + " \u4EFD";
+      }
+      module.exports = { profile, deal, brief };
+    }
+  });
+
   // project/desk.js
   var require_desk = __commonJS({
     "project/desk.js"(exports, module) {
       "use strict";
+      var { deal, profile } = require_endless();
       var CAPTURE_MS = 1340;
       var heights = [
         [1, 1, 1, 1, 1, 1],
@@ -294,12 +623,20 @@
         constructor(opts = {}) {
           const seed = Number(opts.seed);
           this.seed = Number.isInteger(seed) && seed > 0 && seed <= 2147483646 ? seed : 1 + Math.floor(Math.random() * 2147483646);
-          this.stage = Math.max(1, Math.min(6, Math.floor(Number(opts.stage) || 1)));
+          this.stage = Number.isSafeInteger(+opts.stage) && +opts.stage > 0 ? +opts.stage : 1;
           this.cards = Array.from(new Set(Array.isArray(opts.cards) ? opts.cards : []));
           this.emit = typeof opts.emit === "function" ? opts.emit : () => {
           };
           const has = (k) => this.cards.includes(k), base = this.seed ^ Math.imul(this.stage, 1705976125);
-          this.stacks = board(this.stage, roll(base ^ 419118113));
+          this.rules = profile(this.stage);
+          this.page = 0;
+          this.offset = 0;
+          this.echo = false;
+          this._echoNext = false;
+          if (this.stage <= 6) {
+            this.stacks = board(this.stage, roll(base ^ 419118113));
+            this.locks = this.stacks.map(() => 0);
+          } else this._deal();
           this.limit = has("pocket") ? 6 : 5;
           this.undos = has("rewind") ? 3 : 1;
           this.magnetLeft = has("magnet") ? 2 : 0;
@@ -312,7 +649,7 @@
           this.mouth = 0;
           this.held = false;
           this.end = null;
-          this.total = this.stage * 2;
+          this.total = this.rules.total;
           this.matched = 0;
           this.meals = 0;
           this.bites = 0;
@@ -328,6 +665,14 @@
           this._random = roll(base ^ 306163134);
           this._schedule();
         }
+        _deal() {
+          const pack = deal(this.stage, this.seed, this.page, this.rules);
+          this.stacks = pack.stacks;
+          this.locks = pack.locks;
+        }
+        locked(i) {
+          return Math.max(0, (this.locks[i] || 0) - this.matched + this.offset);
+        }
         get ready() {
           return this.queue.length > 0;
         }
@@ -342,6 +687,19 @@
         }
         _schedule() {
           const n = this._round++, r = this._random, s = this.stage;
+          if (s > 6) {
+            const q = this.rules;
+            this.echo = this._echoNext;
+            this._echoNext = false;
+            const safe2 = (this.echo ? 830 : !n ? q.safe + 1040 : q.safe + r(5) * 160) + this.breakTime;
+            this.breakTime = 0;
+            this._warning = q.warn + (n === 0 ? 80 : 0);
+            this._watch = q.watch + r(4) * 125;
+            if (!this.echo && q.double && n % 3 === 0) this._echoNext = true;
+            const bluff = !this.echo && safe2 > 1300 && (n === 1 || n > 1 && r(100) < q.peek);
+            this.moment = { name: "teach", from: this.time, end: this.time + safe2, bluff: bluff ? this.time + Math.min(safe2 - 650, 610 + r(6) * 110) : -1 };
+            return;
+          }
           const safe = (n === 0 ? s === 1 ? 6600 : 5100 - 180 * s : 3100 - 160 * s + 200 * r(7)) + this.breakTime;
           this.breakTime = 0;
           const warning = 1080 - 65 * s + (n === 0 ? 100 : 0), watch = 780 + r(4) * 145;
@@ -386,6 +744,10 @@
         }
         pick(i) {
           if (this.end || this.frozen || !Number.isInteger(i) || !this.stacks[i] || !this.stacks[i].length) return false;
+          if (this.locked(i)) {
+            this.emit("blocked", { reason: "sealed", left: this.locked(i) });
+            return false;
+          }
           if (this.queue.length >= 2) {
             this.emit("blocked", { reason: "queue" });
             return false;
@@ -398,6 +760,7 @@
           if (n === 3 || n === 2 && this.magnetLeft > 0 && this._magnet(k)) {
             this.tray = this.tray.filter((v) => v !== k);
             this._pending = this._pending.filter((o) => o.k !== k);
+            const unlock2 = this.locks.some((v, i2) => v && this.locked(i2) === 1 && this.stacks[i2].length);
             this.matched++;
             const buddy = this.matched % this.buddyEvery === 0 && this.cards.includes("buddy");
             if (!buddy) this.queue.push(k);
@@ -412,6 +775,12 @@
               this._power("buddy");
               if (this.meals === this.total) this._finish("clear");
             }
+            if (!this.end && this.page + 1 < this.rules.plates.length && this.matched - this.offset === this.rules.plates[this.page]) {
+              this.page++;
+              this.offset = this.matched;
+              this._deal();
+              this.emit("page", { n: this.page + 1 });
+            } else if (unlock2) this.emit("unseal", {});
           } else if (this.tray.length >= this.limit) {
             if (this.undos > 0) this._undo(true);
             else this._finish("full");
@@ -519,6 +888,7 @@
   var require_school = __commonJS({
     "project/school.js"(exports, module) {
       "use strict";
+      var VERSION = 3;
       var CARDS = {
         magnet: { name: "\u9694\u7A7A\u5939\u83DC", desc: "\u524D\u4E24\u6B21\u51D1\u6210\u4E00\u5BF9\uFF0C\u81EA\u52A8\u5438\u6765\u7B2C\u4E09\u4EF6", tag: "\u5438", color: "#ff889f", say: "\u7B77\u5B50\u81EA\u5DF1\u52A8\u4E86\uFF01" },
         speed: { name: "\u4ED3\u9F20\u816E\u5E2E", desc: "\u6BCF\u53E3\u53EA\u7528 0.21 \u79D2\uFF0C\u56DE\u5934\u524D\u591A\u70AB\u4E00\u53E3", tag: "\u5FEB", color: "#ffe050", say: "\u4E00\u53E3\u4E00\u4E2A\uFF01" },
@@ -536,6 +906,11 @@
       var ids = Object.keys(CARDS);
       var STICKERS = ["\u85AF\u6761\u6821\u957F", "\u6C49\u5821\u523A\u5BA2", "\u751C\u5708\u5929\u4F7F", "\u9E21\u817F\u5927\u4FA0", "\u6C7D\u6C34\u706B\u7BAD", "\u62AB\u8428\u4E4B\u738B"];
       var LESSONS = ["\u5F00\u5B66\u7B2C\u4E00\u53E3", "\u62BD\u5C49\u6709\u5939\u5C42", "\u540C\u684C\u653E\u4E2A\u54E8", "\u5634\u66FF\u8BF7\u5C31\u4F4D", "\u73ED\u4E3B\u4EFB\u5DE1\u573A", "\u671F\u672B\u5927\u626B\u8361"];
+      var MORE_LESSONS = ["\u52A0\u9910\u65F6\u95F4", "\u5939\u5FC3\u62BD\u5C49", "\u540E\u6392\u4F20\u83DC", "\u53CC\u5C42\u4FBF\u5F53", "\u7184\u706F\u81EA\u4E60", "\u7A81\u51FB\u68C0\u67E5"];
+      function lessonName(stage) {
+        const n = Number.isSafeInteger(stage) && stage > 0 ? stage : 1;
+        return n <= 6 ? LESSONS[n - 1] : MORE_LESSONS[(n - 1) % 6];
+      }
       var seed = () => 1 + Math.floor(Math.random() * 2147483646);
       var valid = (v, min, max, d) => Number.isInteger(v) && v >= min && v <= max ? v : d;
       function options(cards, key) {
@@ -550,61 +925,77 @@
         }
         return rest.slice(0, 3);
       }
+      function progress(old) {
+        const raw = Array.isArray(old.badges) ? old.badges : [];
+        if (old.version === VERSION) {
+          const level2 = valid(old.level, 1, raw.length + 1, 1);
+          const badges2 = Array.from({ length: Math.max(6, raw.length, level2) }, (_, i) => valid(raw[i], 0, 2, 0));
+          return { level: level2, badges: badges2, pending: !!old.pending && !!badges2[level2 - 1] };
+        }
+        const lesson = valid(old.level, 1, 6, 1);
+        const badges = STICKERS.map((_, i) => valid(raw[i], 0, 2, 0));
+        const pending = !!old.pending && !!badges[lesson - 1];
+        const complete = valid(old.complete, 0, 999999, 0);
+        const past = Math.max(0, complete - Number(lesson === 6 && pending));
+        const level = past * 6 + lesson;
+        while (badges.length < level) badges.push(badges.length < level - 1 || pending ? 1 : 0);
+        return { level, badges, pending };
+      }
       var School = class {
         constructor(api) {
           this.api = api;
           const old = api.get("school2") || {};
-          this.level = valid(old.level, 1, 6, 1);
+          const { level, badges, pending } = progress(old);
+          this.level = level;
+          this.badges = badges;
+          this.pending = pending;
           this.seed = valid(old.seed, 1, 2147483646, seed());
           this.cards = Array.isArray(old.cards) ? Array.from(new Set(old.cards.filter((i) => ids.includes(i)))).slice(0, 3) : [];
-          this.badges = STICKERS.map((_, i) => valid((old.badges || [])[i], 0, 2, 0));
-          this.complete = valid(old.complete, 0, 999999, 0);
-          this.pin = valid(old.pin, -1, 5, -1);
+          this.pin = valid(old.pin, -1, badges.length - 1, -1);
           if (!this.badges[this.pin]) this.pin = -1;
-          this.pending = !!old.pending && !!this.badges[this.level - 1];
           this.save();
         }
         get count() {
-          return this.badges.filter(Boolean).length;
+          return this.badges.reduce((n, b) => n + Number(b > 0), 0);
         }
         get gold() {
-          return this.badges.filter((x) => x === 2).length;
+          return this.badges.reduce((n, b) => n + Number(b === 2), 0);
+        }
+        get complete() {
+          return Math.floor((this.level - 1 + Number(this.pending)) / 6);
         }
         get choices() {
-          return this.level === 6 ? this.cards.slice() : options(this.cards, this.seed);
+          return options(this.cards, this.seed);
         }
         save() {
           const { level, seed: seed2, cards, badges, pin, pending, complete } = this;
-          this.api.set("school2", { level, seed: seed2, cards: cards.slice(), badges: badges.slice(), pin, pending, complete });
+          this.api.set("school2", { version: VERSION, level, seed: seed2, cards: cards.slice(), badges: badges.slice(), pin, pending, complete });
         }
         win(r, practice) {
-          const ix = r.stage - 1;
-          const before = this.badges[ix];
+          const ix = r.stage - 1, before = this.badges[ix] || 0;
           const stars = r.strikes === 0 && !r.undoUsed ? 2 : 1;
+          const current = r.stage === this.level && r.seed === this.seed;
+          if (practice ? !before : !current) return { before, stars, better: false };
           this.badges[ix] = Math.max(before, stars);
           if (this.pin < 0 && !before && this.count === 1) this.pin = ix;
-          if (!practice && !this.pending && r.stage === this.level && r.seed === this.seed) {
-            this.pending = true;
-            if (this.level === 6) this.complete++;
-          }
+          if (!practice) this.pending = true;
           this.save();
           return { before, stars, better: this.badges[ix] > before };
         }
         next(id, replace) {
           if (!this.pending) return false;
-          if (this.level === 6) {
-            if (!this.cards.includes(id)) return false;
-            this.cards = [id];
-            this.level = 1;
+          if (id === "skip") {
+            if (this.cards.length !== 3) return false;
           } else {
-            if (id === "skip" && this.cards.length === 3) {
-            } else if (!this.choices.includes(id)) return false;
-            else if (this.cards.length === 3) {
-              if (!this.cards.includes(replace)) return false;
-              this.cards[this.cards.indexOf(replace)] = id;
+            if (!this.choices.includes(id)) return false;
+            if (this.cards.length === 3) {
+              const i = this.cards.indexOf(replace);
+              if (i < 0) return false;
+              this.cards[i] = id;
             } else this.cards.push(id);
-            this.level++;
           }
+          this.level++;
+          if (this.badges.length < this.level) this.badges.push(0);
           this.seed = seed();
           this.pending = false;
           this.save();
@@ -617,7 +1008,7 @@
           }
         }
       };
-      module.exports = { School, LESSONS, STICKERS, CARDS, seed, pairFor };
+      module.exports = { School, LESSONS, STICKERS, CARDS, seed, pairFor, lessonName };
     }
   });
 
@@ -625,7 +1016,11 @@
   var require_classroom = __commonJS({
     "project/classroom.js"(exports, module) {
       "use strict";
-      var { CARDS, LESSONS, STICKERS, pairFor } = require_school();
+      var { CARDS, STICKERS, pairFor, lessonName } = require_school();
+      var { brief } = require_endless();
+      var artNames = STICKERS.slice(0, 6).concat(["\u5377\u738B\u773C\u955C", "\u8EB2\u8BFE\u5FCD\u8005", "\u5916\u5356\u9A91\u58EB", "\u6EE1\u5206\u535A\u58EB", "\u71AC\u591C\u51A0\u519B", "\u6559\u5BFC\u4E3B\u4EFB"]);
+      var accents = ["#38d2ba", "#ffe068", "#bb99fa", "#ffa874", "#8dc9ff", "#ff94bc"];
+      var stickerTitle = (i) => artNames[i % 12] + (i < 12 ? "" : " \xB7 " + (i + 1));
       var { names } = require_round();
       var ink = "#21192b";
       var cream = "#fff8e0";
@@ -648,8 +1043,17 @@
           c.translate(x, y);
           c.rotate(angle || 0);
           if (shiny) oval(0, 0, w * 0.495, w * 0.495, "#ffce34", ink, 2);
-          if (loaded["s" + i]) c.drawImage(imgs["s" + i], -w * 0.5, -w * 0.5, w, w);
-          else food([2, 1, 3, 6, 4, 0][i], 0, 0, w * 0.74, 0, true);
+          const index = i % 12;
+          if (i >= 12) {
+            oval(0, 0, w * 0.465, w * 0.465, accents[Math.floor(i / 6) % 6], ink, 2.5);
+            oval(0, 0, w * 0.438, w * 0.438, "#fff9e3", shiny ? "#ffba00" : white, 2);
+          }
+          if (loaded["s" + index]) c.drawImage(imgs["s" + index], -w * 0.5, -w * 0.5, w, w);
+          else food([2, 1, 3, 6, 4, 0][i % 6], 0, 0, w * 0.74, 0, true);
+          if (i >= 12) {
+            rect(-w * 0.245, w * 0.274, w * 0.49, w * 0.19, w * 0.055, shiny ? yellow : accents[Math.floor(i / 6) % 6], ink, 2);
+            label("No." + (i + 1), 0, w * 0.37, w * 0.132, ink, w * 0.432);
+          }
           if (shiny) {
             badge(w * 0.35, -w * 0.33, w * 0.117, -0.2);
             badge(-w * 0.35, w * 0.32, w * 0.077, 0.1);
@@ -718,6 +1122,8 @@
           const danger = ["watch", "warning"].includes(r.moment.name), watch = r.moment.name === "watch";
           const up = r.queue.length > 0, full = r.queue.length >= 2, first = r.stage === 1, room = r.limit - r.tray.length;
           const last = r.meals === r.total - 1;
+          const dark = r.rules.dark && watch;
+          if (r.rules.dark) rect(-s.marginX, -s.marginY, 390 + s.marginX * 2, h * 0.32 + s.marginY, 0, "#1e125b75");
           cat(f[0], f[1], 193, h * 0.073, h * 0.342);
           if (danger) {
             rect(-s.marginX, -s.marginY, 390 + s.marginX * 2, h + s.marginY * 2, 0, watch ? "#ff321c38" : "#ff831419");
@@ -748,7 +1154,7 @@
             c.stroke();
             c.restore();
           }
-          const txt = danger ? watch ? "\u5634\u6CA1\u52A8\u5427\uFF1F" : r.held ? "\u5FEB\u677E\u624B\uFF01" : "\u5618\uFF01\u522B\u56BC\uFF01" : f[0] === "turn" ? "\u55EF\uFF1F" : r.held ? "\u8C01\u5728\u56BC\uFF1F" : last && up ? "\u6700\u540E\u4E00\u4EFD\uFF01" : r.meals ? "\u522B\u4EE5\u4E3A\u6211\u778E\u3002" : first ? "\u770B\u9ED1\u677F\uFF01" : "\u4F60\u85CF\u54EA\u513F\u4E86\uFF1F";
+          const txt = r.echo ? danger ? "\u53C8\u56DE\u5934\u4E86\uFF01" : "\u518D\u770B\u4E00\u773C\u3002" : danger ? watch ? "\u5634\u6CA1\u52A8\u5427\uFF1F" : r.held ? "\u5FEB\u677E\u624B\uFF01" : "\u5618\uFF01\u522B\u56BC\uFF01" : f[0] === "turn" ? "\u55EF\uFF1F" : r.held ? "\u8C01\u5728\u56BC\uFF1F" : last && up ? "\u6700\u540E\u4E00\u4EFD\uFF01" : r.meals ? "\u522B\u4EE5\u4E3A\u6211\u778E\u3002" : first ? "\u770B\u9ED1\u677F\uFF01" : "\u4F60\u85CF\u54EA\u513F\u4E86\uFF1F";
           talk(txt, 75, h * 0.166, 113, -0.08, danger);
           if (r.cards.length) {
             r.cards.forEach((k, i) => {
@@ -761,11 +1167,17 @@
             label("\u672C\u8BFE\u8D34\u7EB8", 326, h * 0.123, 13, cream, 87, ink, 3);
             sticker(r.stage - 1, 325, h * 0.19, 57, -0.1, false);
           }
+          if (r.stage > 6) {
+            const y = h * 0.23;
+            rect(20, y - 12, 107, 25, 10, r.rules.double ? "#ff7153" : "#253445", cream, 1.6);
+            label((r.rules.double ? "\u8FDE\u67E5" : r.rules.dark ? "\u7184\u706F" : "\u7B2C") + " " + (r.page + 1) + "/" + r.rules.plates.length + " \u76D8", 73, y + 1, 14, white, 97);
+          }
           table(h * 0.277, h);
           tray(h * 0.309, h * 0.356);
           const n = r.stacks.length;
           const remaining = r.stacks.reduce((a, b) => a + b.length, 0);
-          const headline = watch ? "\u53EA\u80FD\u62FF\uFF0C\u4E0D\u80FD\u5403" : danger ? "\u732B\u8981\u56DE\u5934\uFF0C\u677E\u624B\uFF01" : full ? "\u5634\u91CC\u585E\u6EE1\u4E86\uFF0C\u5148\u5403\uFF01" : msg || (!remaining ? "\u6E05\u76D8\u4E86\uFF0C\u628A\u5634\u91CC\u7684\u5403\u6389\uFF01" : room === 1 ? "\u53EA\u5269\u4E00\u683C\uFF0C\u627E\u4E00\u5BF9\u7684\u7B2C\u4E09\u4E2A\uFF01" : first ? "\u70B9\u4E09\u4E2A\u76F8\u540C\u7684\u96F6\u98DF" : r.magnetLeft ? "\u70B9\u4E24\u4EF6\u76F8\u540C\u7684\uFF0C\u7B77\u5B50\u5E2E\u4F60\u5939\uFF01" : r.stage >= 3 && !r.matched ? "\u5148\u62FF\u4E00\u4EF6\uFF0C\u7FFB\u51FA\u5E95\u4E0B\u7684\u7B2C\u4E09\u4EF6" : "\u62FF\u8D70\u4E0A\u5C42\uFF0C\u770B\u770B\u5E95\u4E0B\u85CF\u4E86\u5565");
+          const sealed = r.locks.some((v, i) => v && r.locked(i) && r.stacks[i].length);
+          const headline = dark ? "\u7184\u706F\uFF01\u770B\u4E0D\u89C1\u5E95\u4E0B\u4E86" : watch ? "\u53EA\u80FD\u62FF\uFF0C\u4E0D\u80FD\u5403" : danger ? "\u732B\u8981\u56DE\u5934\uFF0C\u677E\u624B\uFF01" : full ? "\u5634\u91CC\u585E\u6EE1\u4E86\uFF0C\u5148\u5403\uFF01" : msg || (!remaining ? "\u6E05\u76D8\u4E86\uFF0C\u628A\u5634\u91CC\u7684\u5403\u6389\uFF01" : room === 1 ? "\u53EA\u5269\u4E00\u683C\uFF0C\u627E\u4E00\u5BF9\u7684\u7B2C\u4E09\u4E2A\uFF01" : first ? "\u70B9\u4E09\u4E2A\u76F8\u540C\u7684\u96F6\u98DF" : r.magnetLeft ? "\u70B9\u4E24\u4EF6\u76F8\u540C\u7684\uFF0C\u7B77\u5B50\u5E2E\u4F60\u5939\uFF01" : sealed ? "\u5148\u51D1\u4E09\u4EF6\uFF0C\u6495\u5F00\u5C01\u6761" : r.stage > 6 && r.matched === r.offset ? "\u5148\u632A\u4E24\u4EF6\uFF0C\u627E\u51FA\u7B2C\u4E09\u4EF6" : r.stage >= 3 && !r.matched ? "\u5148\u62FF\u4E00\u4EF6\uFF0C\u7FFB\u51FA\u5E95\u4E0B\u7684\u7B2C\u4E09\u4EF6" : "\u62FF\u8D70\u4E0A\u5C42\uFF0C\u770B\u770B\u5E95\u4E0B\u85CF\u4E86\u5565");
           const hw = clamp(headline.length * 17 + 32, 168, 342);
           rect(195 - hw * 0.5, h * 0.289 - 16, hw, 32, 14, danger ? red : yellow, ink, 2.5);
           label(headline, 195, h * 0.289, 16, danger ? white : ink, hw - 16);
@@ -781,7 +1193,7 @@
             if (match >= 2 || first && match > 0 || first && !r.meals && !r.tray.length && hi === 2 && !up) {
               oval(x, y, sz * 0.53, sz * 0.46, "#ffdd5866", "#ffa511", 2.1 + beat);
             }
-            if (depth > 1) {
+            if (depth > 1 && !dark) {
               food(a[depth - 2], x + sz * 0.155, y + sz * 0.128, sz * 0.835, tilt + 0.42, true, 0.94);
               oval(x - 4, y + sz * 0.16, sz * 0.39, sz * 0.2, "#3f160f40");
             }
@@ -792,16 +1204,47 @@
               oval(tx, ty, 11, 11, ink);
               label(depth, tx, ty, 13, white, 18);
             }
+            const seal = r.locked(i);
+            if (seal) {
+              c.save();
+              c.translate(x, y);
+              c.rotate(-0.25);
+              const w = sz * 0.88;
+              rect(-w / 2, -12, w, 24, 5, "#ffdb52", ink, 2.4);
+              for (let d of [-1, 1]) {
+                line([d * (w * 0.5 - 5), -8, d * (w * 0.5 - 5), 8], "#c75d20", 2);
+              }
+              label("\u6D88 " + seal + " \u7EC4", 0, 0, 13, ink, w - 15);
+              c.restore();
+            }
             target("piece" + i, x - p.w / 2 + 1, y - p.hh / 2 + 1, p.w - 2, p.hh - 2);
           }
+          if (s.peek >= 0 && r.stacks[s.peek].length) {
+            const i = s.peek, a = r.stacks[i], p = position(i, n, h);
+            rect(p.x - p.w * 0.47, p.y - p.hh * 0.475, p.w * 0.94, p.hh * 0.95, 14, null, "#fa571c", 4);
+            const cy = h * 0.744;
+            rect(15, cy - 36, 360, 72, 16, "#231b2d", cream, 2.5);
+            if (dark) label("\u7184\u706F\u4E86\uFF0C\u7B49\u5B83\u8F6C\u56DE\u53BB\u518D\u770B", 195, cy, 18, cream, 329);
+            else {
+              label("\u4ECE\u4E0A\u5230\u4E0B", 72, cy, 16, yellow, 98);
+              for (let j = 0; j < Math.min(a.length, 3); j++) {
+                const xx = 154 + j * 76;
+                if (j) line([xx - 42, cy - 6, xx - 35, cy, xx - 42, cy + 6], cream, 3);
+                food(a[a.length - 1 - j], xx, cy, 53, 0, false);
+              }
+              if (a.length > 3) label("\u2026", 351, cy, 17, cream, 26);
+            }
+          }
           const slotY = h * 0.74, interval = r.limit === 6 ? 56 : 64, sw = Math.min(h * 0.069, interval - 5);
-          rect(15, slotY - sw * 0.5 - 6, 360, sw + 12, 17, "#533640", ink, 2.3);
-          for (let i = 0; i < r.limit; i++) {
-            const x = slot(i, r.limit), lastSlot = i === r.limit - 1;
-            rect(x - sw / 2, slotY - sw / 2, sw, sw, 12, lastSlot && room === 1 ? "#ffae88" : cream, "#231626", 2);
-            if (i < r.tray.length) food(r.tray[i], x, slotY, sw * 0.95, -0.07, true);
-            else if (lastSlot && room === 1) label("!", x, slotY + 1, 26, "#ad171b", 26);
-            else oval(x, slotY, 4, 4, "#e5cc94");
+          if (!(s.peek >= 0 && r.stacks[s.peek].length)) {
+            rect(15, slotY - sw * 0.5 - 6, 360, sw + 12, 17, "#533640", ink, 2.3);
+            for (let i = 0; i < r.limit; i++) {
+              const x = slot(i, r.limit), lastSlot = i === r.limit - 1;
+              rect(x - sw / 2, slotY - sw / 2, sw, sw, 12, lastSlot && room === 1 ? "#ffae88" : cream, "#231626", 2);
+              if (i < r.tray.length) food(r.tray[i], x, slotY, sw * 0.95, -0.07, true);
+              else if (lastSlot && room === 1) label("!", x, slotY + 1, 26, "#ad171b", 26);
+              else oval(x, slotY, 4, 4, "#e5cc94");
+            }
           }
           for (const a of toss) {
             const t = clamp((clock - a.born) / 210, 0, 1), u = 1 - (1 - t) * (1 - t);
@@ -823,15 +1266,15 @@
             rect(144, by + 14, 208, 5, 3, "#bd812d");
             rect(144, by + 14, 208 * progress, 5, 3, green);
           }
-          const desc = watch ? "\u732B\u76EF\u7740\u65F6\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u51D1\u4E09\u4EF6" : danger ? "\u7B49\u5B83\u8F6C\u56DE\u53BB\u518D\u6309" : up ? full ? "\u5DF2\u6512\u4E24\u4EFD\uFF0C\u957F\u6309\u53EF\u4EE5\u4E00\u53E3\u6C14\u5403\u5B8C" : "\u6309\u4F4F\u5403\uFF0C\u732B\u4E00\u56DE\u5934\u5C31\u677E\u624B" : room === 1 ? "\u51D1\u4E0D\u6210\u4E09\u4EF6\u5C31\u4F1A\u585E\u6EE1\uFF0C\u8BD5\u8BD5\u64A4\u56DE" : first ? "\u4E09\u4E2A\u4E00\u6837\u7684\u4F1A\u81EA\u52A8\u51D1\u6210\u4E00\u4EFD" : r.undos ? "\u683C\u5B50\u6EE1\u4E86\u4F1A\u81EA\u52A8\u7528\u6389\u4E00\u6B21\u64A4\u56DE" : "\u522B\u628A\u683C\u5B50\u585E\u6EE1\uFF0C\u64A4\u56DE\u7528\u5B8C\u4E86";
-          label(desc, 195, h * 0.961, 15, ink, 357, cream, 4);
+          const desc = r.rules.double && r.echo ? "\u5B83\u4F1A\u8FDE\u67E5\u4E24\u6B21\uFF01\u677E\u624B\uFF0C\u522B\u786C\u5403" : dark ? "\u7184\u706F\u65F6\u8BB0\u4F4F\u4F4D\u7F6E\uFF0C\u7B49\u5B83\u8F6C\u56DE\u53BB" : watch ? "\u732B\u76EF\u7740\u65F6\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u51D1\u4E09\u4EF6" : danger ? "\u7B49\u5B83\u8F6C\u56DE\u53BB\u518D\u6309" : up ? full ? "\u5DF2\u6512\u4E24\u4EFD\uFF0C\u957F\u6309\u53EF\u4EE5\u4E00\u53E3\u6C14\u5403\u5B8C" : "\u6309\u4F4F\u5403\uFF0C\u732B\u4E00\u56DE\u5934\u5C31\u677E\u624B" : room === 1 ? "\u51D1\u4E0D\u6210\u4E09\u4EF6\u5C31\u4F1A\u585E\u6EE1\uFF0C\u8BD5\u8BD5\u64A4\u56DE" : first ? "\u4E09\u4E2A\u4E00\u6837\u7684\u4F1A\u81EA\u52A8\u51D1\u6210\u4E00\u4EFD" : r.stage >= 7 ? "\u957F\u6309\u96F6\u98DF\u770B\u4E09\u5C42\uFF0C\u677E\u624B\u4E0D\u4F1A\u62FF\u8D70" : r.undos ? "\u683C\u5B50\u6EE1\u4E86\u4F1A\u81EA\u52A8\u7528\u6389\u4E00\u6B21\u64A4\u56DE" : "\u522B\u628A\u683C\u5B50\u585E\u6EE1\uFF0C\u64A4\u56DE\u7528\u5B8C\u4E86";
+          label(s.peek >= 0 ? "\u677E\u624B\u6536\u8D77\uFF0C\u8F7B\u70B9\u624D\u4F1A\u62FF\u8D70" : desc, 195, h * 0.961, 15, ink, 357, cream, 4);
         }
         function result(s) {
           const { r, h, clock, win, practice, at, friend } = s;
-          const yes = r.end === "clear", last = r.stage === 6;
+          const yes = r.end === "clear", milestone = r.stage % 6 === 0;
           const time = clock - at;
           const a = clamp(time / 500, 0, 1);
-          const title = yes ? friend ? "\u540C\u684C\u8FD9\u76D8\uFF0C\u62FF\u4E0B\uFF01" : practice ? "\u8865\u8003\u901A\u8FC7\uFF01" : last ? "\u5168\u73ED\u7684\u96F6\u98DF\uFF0C\u6BD5\u4E1A\u4E86\uFF01" : "\u7B2C " + r.stage + " \u8BFE\uFF0C\u6E05\u76D8\uFF01" : r.end === "full" ? "\u53E3\u888B\u6491\u7206\u4E86\uFF01" : "\u6293\u5230\u73B0\u884C\uFF01";
+          const title = yes ? friend ? "\u7B2C " + r.stage + " \u8BFE\uFF0C\u62FF\u4E0B\uFF01" : practice ? "\u8865\u8003\u901A\u8FC7\uFF01" : milestone ? "\u7B2C " + Math.floor(r.stage / 6) + " \u518C\uFF0C\u96C6\u9F50\u4E86\uFF01" : "\u7B2C " + r.stage + " \u8BFE\uFF0C\u6E05\u76D8\uFF01" : r.end === "full" ? "\u53E3\u888B\u6491\u7206\u4E86\uFF01" : "\u6293\u5230\u73B0\u884C\uFF01";
           table(h * 0.456, h);
           label(title, 195, h * 0.099, 34, yellow, 357, ink, 7, "900");
           if (yes) {
@@ -843,28 +1286,28 @@
             sticker(r.stage - 1, x, y, h * 0.329 * (0.7 + 0.3 * a + 0.12 * Math.sin(a * Math.PI)), 0.085 * Math.sin(clock * 3e-3), win.stars === 2);
           } else cat("caught", Math.min(11, Math.floor(time / 52)), 195, h * 0.131, h * 0.457);
           panel2(30, h * 0.456, 330, h * 0.199);
-          label(yes ? friend ? "\u540C\u684C\u6311\u6218\u6210\u529F\uFF01" : (win.better ? win.stars === 2 ? "\u91D1\u8D34\u5230\u624B\uFF01" : "\u65B0\u8D34\u7EB8\uFF01" : "\u8D34\u7EB8\u5DF2\u5165\u518C  ") + STICKERS[r.stage - 1] : "\u8FD8\u5DEE " + (r.total - r.meals) + " \u4EFD\u5C31\u80FD\u6E05\u76D8", 195, h * 0.501, 24, yes ? "#b12e1d" : ink, 307);
+          label(yes ? friend ? "\u8DF3\u7EA7\u6311\u6218\u6210\u529F\uFF01" : (win.better ? win.stars === 2 ? "\u91D1\u8D34\u5230\u624B\uFF01" : "\u65B0\u8D34\u7EB8\uFF01" : "\u8D34\u7EB8\u5DF2\u5165\u518C  ") + stickerTitle(r.stage - 1) : "\u8FD8\u5DEE " + (r.total - r.meals) + " \u4EFD\u5C31\u80FD\u6E05\u76D8", 195, h * 0.501, 24, yes ? "#b12e1d" : ink, 307);
           label(yes ? "\u5403\u5B8C " + r.meals + " \u4EFD   \xB7   \u88AB\u6293 " + r.strikes + " \u6B21   \xB7   " + (r.undoUsed ? "\u7528\u8FC7\u64A4\u56DE" : "\u6CA1\u7528\u64A4\u56DE") : r.end === "full" ? "\u5148\u51D1\u51FA\u4E00\u5BF9\uFF0C\u518D\u7FFB\u4E0B\u9762\u90A3\u5C42\u3002" : "\u732B\u8F6C\u5934\u65F6\u677E\u624B\uFF0C\u5634\u91CC\u7684\u8FDB\u5EA6\u4F1A\u4FDD\u7559\u3002", 195, h * 0.558, 15, ink, 298);
-          label(yes ? friend ? "\u6311\u6218\u5C40\u4E0D\u5F71\u54CD\u4F60\u7684\u95EF\u5173\u548C\u8D34\u7EB8" : practice ? "\u8D34\u7EB8\u5DF2\u4FDD\u5B58\uFF0C\u4E3B\u7EBF\u8FDB\u5EA6\u4E0D\u53D8" : last ? "\u6BD5\u4E1A\u5E26\u8D70\u4E00\u5F20\u5361\uFF0C\u4E0B\u5B66\u671F\u5F00\u5C40\u5C31\u80FD\u7528" : win.stars === 2 ? "\u96F6\u6293\u5305\uFF0C\u96F6\u64A4\u56DE\u3002\u4F60\u6709\u70B9\u4E1C\u897F\u3002" : "\u4E0D\u88AB\u6293\u3001\u4E0D\u64A4\u56DE\uFF0C\u53EF\u4EE5\u8865\u62FF\u91D1\u8D34" : "\u88C5\u5907\u90FD\u8FD8\u5728\uFF0C\u8FD9\u4E00\u8BFE\u53EF\u4EE5\u63A5\u7740\u8BD5", 195, h * 0.606, 14, green, 302);
-          pill(yes ? friend ? "learn" : practice ? "album" : "draft" : "redo", 195, h * 0.738, 296, 51, yes ? friend ? "\u53BB\u6211\u7684\u95EF\u5173" : practice ? "\u56DE\u8D34\u7EB8\u518C" : last ? "\u6311\u4E00\u5F20\u6BD5\u4E1A\u793C\u7269" : "\u62BD\u4E09\u5F20\uFF0C\u6311\u4E00\u5F20\uFF01" : "\u539F\u76D8\u518D\u6765\u4E00\u6B21", red, 21);
-          if (yes && !practice) pill("album", 113, h * 0.842, 140, 40, "\u8D34\u7EB8\u518C " + school.count + "/6", cream, 16);
-          else if (yes || friend) pill(yes ? "redo" : "learn", 113, h * 0.842, 140, 40, yes ? "\u539F\u76D8\u518D\u6765" : "\u6211\u7684\u95EF\u5173", cream, 16);
+          label(yes ? friend ? "\u6311\u6218\u5C40\u4E0D\u5F71\u54CD\u4F60\u7684\u95EF\u5173\u548C\u8D34\u7EB8" : practice ? "\u8D34\u7EB8\u5DF2\u4FDD\u5B58\uFF0C\u4E3B\u7EBF\u8FDB\u5EA6\u4E0D\u53D8" : r.stage >= 6 ? "\u4E0B\u4E00\u8BFE \xB7 " + brief(r.stage + 1) : win.stars === 2 ? "\u96F6\u6293\u5305\uFF0C\u96F6\u64A4\u56DE\u3002\u4F60\u6709\u70B9\u4E1C\u897F\u3002" : "\u4E0D\u88AB\u6293\u3001\u4E0D\u64A4\u56DE\uFF0C\u53EF\u4EE5\u8865\u62FF\u91D1\u8D34" : "\u88C5\u5907\u90FD\u8FD8\u5728\uFF0C\u8FD9\u4E00\u8BFE\u53EF\u4EE5\u63A5\u7740\u8BD5", 195, h * 0.606, 14, green, 302);
+          pill(yes ? friend ? "climb" : practice ? "album" : "draft" : "redo", 195, h * 0.738, 296, 51, yes ? friend ? "\u63A5\u7740\u6311\u6218\u7B2C " + (r.stage + 1) + " \u8BFE" : practice ? "\u56DE\u8D34\u7EB8\u518C" : r.stage >= 6 ? "\u6311\u88C5\u5907\uFF0C\u53BB\u7B2C " + (r.stage + 1) + " \u8BFE" : "\u62BD\u4E09\u5F20\uFF0C\u6311\u4E00\u5F20\uFF01" : "\u539F\u76D8\u518D\u6765\u4E00\u6B21", red, 21);
+          if (yes && !practice) pill("album", 113, h * 0.842, 140, 40, "\u8D34\u7EB8\u518C " + school.count, cream, 16);
+          else if (yes || friend) pill(friend ? "learn" : "redo", 113, h * 0.842, 140, 40, friend ? "\u6211\u7684\u95EF\u5173" : "\u539F\u76D8\u518D\u6765", cream, 16);
           else pill("reroll", 113, h * 0.842, 140, 40, "\u6362\u76D8\u8BD5\u8BD5", yellow, 17);
           pill("courseShare", 276, h * 0.842, 146, 40, "\u53EB\u540C\u684C\u6765", yellow, 17);
           pill("home", 195, h * 0.938, 139, 34, "\u56DE\u5230\u6559\u5BA4", cream, 15);
         }
         function draft(s) {
-          const { h, replace, clock } = s, done = school.level === 6, swap = school.cards.length === 3 && !done;
+          const { h, replace, clock } = s, swap = school.cards.length === 3;
           table(h * 0.329, h);
-          label(done ? "\u6BD5\u4E1A\u5E26\u8D70\u4E00\u5F20\uFF01" : "\u8BFE\u95F4\uFF01\u6311\u4EF6\u88C5\u5907", 195, h * 0.087, 33, yellow, 352, ink, 7);
-          label(done ? "\u5E26\u8FDB\u4E0B\u5B66\u671F\uFF0C\u7B2C\u4E00\u8BFE\u5C31\u751F\u6548" : swap ? "\u88C5\u5907\u6EE1\u4E86\u3002\u5148\u9009\u4E0B\u65B9\u8981\u6362\u6389\u7684\u5361" : "\u9009\u4E00\u5F20\u5E26\u8FDB\u7B2C " + (school.level + 1) + " \u8BFE\uFF0C\u6700\u591A\u5E26\u4E09\u5F20", 195, h * 0.152, 16, cream, 360, ink, 3);
+          label(school.level >= 6 ? "\u7B2C " + (school.level + 1) + " \u8BFE \xB7 " + lessonName(school.level + 1) : "\u8BFE\u95F4\uFF01\u6311\u4EF6\u88C5\u5907", 195, h * 0.087, 33, yellow, 352, ink, 7);
+          label(school.level >= 6 ? brief(school.level + 1) : swap ? "\u88C5\u5907\u6EE1\u4E86\u3002\u5148\u9009\u4E0B\u65B9\u8981\u6362\u6389\u7684\u5361" : "\u9009\u4E00\u5F20\u5E26\u8FDB\u7B2C " + (school.level + 1) + " \u8BFE\uFF0C\u6700\u591A\u5E26\u4E09\u5F20", 195, h * 0.152, 16, cream, 360, ink, 3);
           const choices = school.choices;
           choices.forEach((k, i) => {
             const spec = CARDS[k], x = 25, y = h * (0.216 + i * 0.164), w = 340, hh = h * 0.134;
             panel2(x, y, w, hh, cream);
             rect(x + 10, y + 9, 72, hh - 18, 13, spec.color, ink, 2);
             cardIcon(k, 71, y + hh / 2 + Math.sin(clock * 6e-3 + i) * 2, 64);
-            const combo = done ? null : pairFor(k, school.cards.filter((v) => !swap || v !== replace));
+            const combo = pairFor(k, school.cards.filter((v) => !swap || v !== replace));
             label(spec.name, 191, y + hh * (combo ? 0.24 : 0.32), 22, ink, 163);
             label(spec.desc, 229, y + hh * (combo ? 0.535 : 0.7), 15, ink, 233);
             if (combo) {
@@ -877,15 +1320,15 @@
           if (swap) {
             label("\u5C06\u6362\u6389\u300C" + CARDS[replace].name + "\u300D\xB7 \u70B9\u5176\u4ED6\u5361\u6539\u9009", 195, h * 0.73, 15, ink, 345, cream, 4);
             school.cards.forEach((k, i) => pill("replace" + i, 77 + i * 118, h * 0.8, 107, 38, CARDS[k].name, k === replace ? yellow : cream, 15));
-            pill("skip", 195, h * 0.915, 240, 43, "\u4FDD\u7559\u539F\u88C5\u5907\uFF0C\u53BB\u4E0B\u4E00\u8BFE", cream, 16);
+            pill("skip", 195, h * 0.915, 240, 43, "\u4FDD\u7559\u88C5\u5907\uFF0C\u53BB\u7B2C " + (school.level + 1) + " \u8BFE", cream, 16);
           } else {
-            label(done ? "\u516D\u5F20\u8D34\u7EB8\u5DF2\u6536\u85CF\uFF0C\u4E0D\u7528\u91CD\u65B0\u6536\u96C6" : "\u5DF2\u88C5\u5907", 195, h * 0.734, 17, ink, 343, cream, 4);
-            if (!done && school.cards.length) school.cards.forEach((k, i) => {
+            label("\u5DF2\u88C5\u5907", 195, h * 0.734, 17, ink, 343, cream, 4);
+            if (school.cards.length) school.cards.forEach((k, i) => {
               const x = 195 + (i - (school.cards.length - 1) / 2) * 123;
               cardIcon(k, x, h * 0.809, 43);
               label(CARDS[k].name, x, h * 0.863, 14, ink, 116, cream, 3);
             });
-            else label(done ? "\u4E0B\u4E00\u8F6E\u6362\u76D8\u91CD\u6765\uFF0C\u8BD5\u8BD5\u5168\u5957\u91D1\u8D34\u3002" : "\u7A7A\u7A7A\u5982\u4E5F\uFF0C\u5C31\u5DEE\u4F60\u70B9\u4E00\u5F20\u3002", 195, h * 0.817, 16, green, 324, cream, 4);
+            else label("\u7A7A\u7A7A\u5982\u4E5F\uFF0C\u5C31\u5DEE\u4F60\u70B9\u4E00\u5F20\u3002", 195, h * 0.817, 16, green, 324, cream, 4);
             pill("home", 195, h * 0.94, 191, 33, "\u5148\u56DE\u6559\u5BA4\uFF0C\u7A0D\u540E\u9009", cream, 15);
           }
         }
@@ -894,30 +1337,51 @@
           table(h * 0.368, h);
           label("\u732B\u8001\u5E08\u8D34\u7EB8\u518C", 193, h * 0.088, 33, yellow, 296, ink, 6);
           iconButton("close", 351, h * 0.079);
-          label("\u5DF2\u6536\u96C6 " + school.count + " / 6   \xB7   \u91D1\u8D34 " + school.gold + " / 6", 195, h * 0.151, 16, cream, 336, ink, 3);
+          const book = Math.floor(choose / 6), start = book * 6, section = school.badges.slice(start, start + 6);
+          label("\u7B2C " + (book + 1) + " \u518C   \xB7   " + section.filter(Boolean).length + "/6   \xB7   \u91D1\u8D34 " + section.filter((v) => v === 2).length, 195, h * 0.155, 16, cream, 233, ink, 3);
+          if (book > 0) pill("pagePrev", 48, h * 0.155, 58, 29, "\u4E0A\u518C", cream, 14);
+          if (book <= Math.floor((school.level - 1) / 6)) pill("pageNext", 342, h * 0.155, 58, 29, "\u4E0B\u518C", yellow, 14);
           panel2(16, h * 0.202, 358, h * 0.538, "#fff9e8");
           for (let j = 0; j < 15; j++) line([22, h * (0.224 + j * 0.035), 365, h * (0.224 + j * 0.035)], "#95cff080", 1);
-          for (let i = 0; i < 6; i++) {
-            const x = 81 + i % 3 * 114, y = h * (0.323 + Math.floor(i / 3) * 0.237), v = school.badges[i];
+          for (let j = 0; j < 6; j++) {
+            const i = start + j, x = 81 + j % 3 * 114, y = h * (0.323 + Math.floor(j / 3) * 0.237), v = school.badges[i];
             if (i === choose) rect(x - 54, y - h * 0.093, 108, h * 0.197, 15, "#ffe58a", "#d89524", 2.3);
             if (v) sticker(i, x, y - 8, Math.min(105, h * 0.137), i === choose ? 0.07 * Math.sin(clock / 303) : -0.08 + i * 0.035, v === 2);
             else {
               oval(x, y - 8, 42, 40, "#eddfc0", "#c6ac77", 1.6);
               label("?", x, y - 7, 38, "#b6996b", 59);
             }
-            label(v ? STICKERS[i] : "\u7B2C " + (i + 1) + " \u8BFE", x, y + h * 0.071, 15, v ? ink : "#77654a", 105);
+            label(v ? stickerTitle(i) : "\u7B2C " + (i + 1) + " \u8BFE", x, y + h * 0.071, 15, v ? ink : "#77654a", 105);
             if (school.pin === i) {
               badge(x + 39, y - 40, 11, 0.16);
             }
             target("badge" + i, x - 54, y - h * 0.093, 108, h * 0.197);
           }
           const has = school.badges[choose];
-          label(!has ? "\u901A\u5173\u7B2C " + (choose + 1) + " \u8BFE\uFF0C\u5C31\u80FD\u62FF\u5230\u300C" + STICKERS[choose] + "\u300D" : has === 2 ? "\u91D1\u8D34\u5230\u624B\uFF01\u672C\u8BFE\u6CA1\u88AB\u6293\uFF0C\u4E5F\u6CA1\u7528\u64A4\u56DE\u3002" : "\u4E0D\u88AB\u6293\u3001\u4E0D\u64A4\u56DE\uFF0C\u80FD\u628A\u8FD9\u5F20\u5347\u7EA7\u4E3A\u91D1\u8D34\u3002", 195, h * 0.79, 15, ink, 352, cream, 4);
+          label(!has ? "\u901A\u5173\u7B2C " + (choose + 1) + " \u8BFE\uFF0C\u5C31\u80FD\u62FF\u5230\u300C" + stickerTitle(choose) + "\u300D" : has === 2 ? "\u91D1\u8D34\u5230\u624B\uFF01\u672C\u8BFE\u6CA1\u88AB\u6293\uFF0C\u4E5F\u6CA1\u7528\u64A4\u56DE\u3002" : "\u4E0D\u88AB\u6293\u3001\u4E0D\u64A4\u56DE\uFF0C\u80FD\u628A\u8FD9\u5F20\u5347\u7EA7\u4E3A\u91D1\u8D34\u3002", 195, h * 0.79, 15, ink, 352, cream, 4);
           if (has) {
             pill("pin", 114, h * 0.867, 158, 43, school.pin === choose ? "\u4ECE\u9996\u9875\u53D6\u4E0B" : "\u8D34\u5230\u9996\u9875", yellow, 17);
             pill("practice", 278, h * 0.867, 144, 43, has === 2 ? "\u518D\u73A9\u8FD9\u8BFE" : "\u518D\u6218\u62FF\u91D1\u8D34", red, 16);
           } else pill("learn", 195, h * 0.867, 254, 43, school.pending ? "\u53BB\u6311\u88C5\u5907" : "\u53BB\u7B2C " + school.level + " \u8BFE", red, 18);
           pill("close", 195, h * 0.958, 139, 30, "\u8FD4\u56DE", cream, 15);
+        }
+        function jump(s) {
+          const { h, clock } = s;
+          table(h * 0.32, h);
+          iconButton("close", 350, h * 0.083);
+          label("\u6562\u8DF3\u5230\u7B2C\u51E0\u8BFE\uFF1F", 178, h * 0.09, 31, yellow, 301, ink, 6);
+          label("\u7A7A\u624B\u6311\u6218\uFF0C\u8F93\u8D62\u90FD\u4E0D\u6539\u4F60\u7684\u4E3B\u7EBF\u5B58\u6863", 195, h * 0.166, 16, cream, 355, ink, 3);
+          const list = [[7, "\u52A0\u9910\u65F6\u95F4", "\u4E24\u76D8\u8FDE\u4E0A\uFF0C\u5F97\u5148\u632A\u5F00\u4E24\u4EF6", 6], [12, "\u7A81\u51FB\u68C0\u67E5", "\u6495\u5F00\u5C01\u6761\uFF0C\u5F53\u5FC3\u732B\u6740\u56DE\u9A6C\u67AA", 11], [30, "\u540E\u6392\u9AD8\u624B", "\u591A\u76D8\u8FDE\u67E5\uFF0C\u53CD\u5E94\u65F6\u95F4\u66F4\u77ED", 9], [60, "\u5730\u72F1\u665A\u81EA\u4E60", "\u5C01\u6761\u66F4\u591A\uFF0C\u6162\u6162\u60F3\uFF0C\u5FEB\u70B9\u5403", 10]];
+          list.forEach(([n, name, tip, k], i) => {
+            const y = h * (0.227 + 0.162 * i), hh = h * 0.133, x = 24, w = 342;
+            panel2(x, y, w, hh, i === 3 ? "#ffdda9" : cream);
+            sticker(k, 71, y + hh * 0.5, Math.min(hh * 0.92, 83), 0.07 * Math.sin(clock / 380 + i), false);
+            label("\u7B2C " + n + " \u8BFE \xB7 " + name, 216, y + hh * 0.33, 19, ink, 197);
+            label(tip, 220, y + hh * 0.69, 14, green, 212);
+            line([337, y + hh * 0.42, 345, y + hh * 0.5, 337, y + hh * 0.58], ink, 3);
+            target("hard" + n, x, y, w, hh);
+          });
+          pill("home", 195, h * 0.93, 188, 40, "\u56DE\u5230\u6211\u7684\u8FDB\u5EA6", yellow, 17);
         }
         function guide(s) {
           const { h, r, pack, friend } = s, y = h * 0.5 - 234;
@@ -925,14 +1389,14 @@
           panel2(19, y, 352, 468);
           iconButton("close", 333, y + 34);
           label(pack ? "\u8FD9\u8282\u8BFE\u7684\u88C5\u5907" : "\u6E05\u7A7A\u8BFE\u684C\u600E\u4E48\u73A9\uFF1F", 179, y + 48, 23, ink, 252);
-          const rules = [["\u70B9\u4E09\u4E2A\u76F8\u540C\u7684", "\u6BCF\u51D1\u4E09\u4EF6\u5C31\u88C5\u6210\u4E00\u4EFD\uFF0C\u6700\u591A\u6512\u4E24\u4EFD\u3002"], ["\u770B\u51C6\u518D\u62FF", "\u683C\u6EE1\u81EA\u52A8\u64A4\u56DE\u3002\u6B21\u6570\u8017\u5C3D\u5C31\u8981\u91CD\u6765\u3002"], ["\u732B\u80CC\u5BF9\u4F60\uFF0C\u6309\u4F4F\u5403", "\u56DE\u5934\u5C31\u677E\u624B\uFF0C\u5634\u91CC\u7684\u8FDB\u5EA6\u8FD8\u5728\u3002"], ["\u5403\u5149\u5C31\u8FC7\u5173", "\u62FF\u8D34\u7EB8\uFF0C\u6311\u88C5\u5907\u3002\u6BCF\u5B66\u671F\u5171\u516D\u8BFE\u3002"]];
+          const rules = [["\u70B9\u4E09\u4E2A\u76F8\u540C\u7684", "\u6BCF\u51D1\u4E09\u4EF6\u5C31\u88C5\u6210\u4E00\u4EFD\uFF0C\u6700\u591A\u6512\u4E24\u4EFD\u3002"], ["\u770B\u51C6\u518D\u62FF", "\u683C\u6EE1\u81EA\u52A8\u64A4\u56DE\u3002\u6B21\u6570\u8017\u5C3D\u5C31\u8981\u91CD\u6765\u3002"], ["\u732B\u80CC\u5BF9\u4F60\uFF0C\u6309\u4F4F\u5403", "\u56DE\u5934\u5C31\u677E\u624B\uFF0C\u5634\u91CC\u7684\u8FDB\u5EA6\u8FD8\u5728\u3002"], ["\u4E00\u76F4\u5F80\u540E\u95EF", "\u6BCF\u516D\u8BFE\u96C6\u4E00\u518C\uFF0C\u88C5\u5907\u63A5\u7740\u7528\u3002"]];
           if (pack) {
             r.cards.forEach((k, i) => {
               const a = CARDS[k], cy = y + 108 + i * 99;
               cardIcon(k, 68, cy, 51);
               label(a.name, 222, cy - 14, 20, ink, 218);
               label(a.desc, 222, cy + 10, 13, ink, 231);
-              const info = { magnet: "\u8FD8\u80FD\u5939 " + r.magnetLeft + " \u6B21", shield: "\u8FD8\u80FD\u6321 " + r.shieldLeft + " \u6B21", rewind: "\u53EF\u64A4\u56DE " + r.undos + " \u6B21", buddy: "\u8FD8\u5DEE " + (r.buddyEvery - r.matched % r.buddyEvery) + " \u4EFD\u89E6\u53D1", speed: "\u5403\u4E00\u4EFD\u53EA\u8981 0.63 \u79D2", pocket: "\u5171 " + r.limit + " \u4E2A\u683C\u5B50" };
+              const info = { magnet: "\u8FD8\u80FD\u5939 " + r.magnetLeft + " \u6B21 \xB7 \u80FD\u7A7F\u5C01\u6761", shield: "\u8FD8\u80FD\u6321 " + r.shieldLeft + " \u6B21", rewind: "\u53EF\u64A4\u56DE " + r.undos + " \u6B21", buddy: "\u8FD8\u5DEE " + (r.buddyEvery - r.matched % r.buddyEvery) + " \u4EFD\u89E6\u53D1", speed: "\u5403\u4E00\u4EFD\u53EA\u8981 0.63 \u79D2", pocket: "\u5171 " + r.limit + " \u4E2A\u683C\u5B50" };
               label(info[k], 222, cy + 31, 13, green, 228);
             });
             const combo = r.cards.map((k) => pairFor(k, r.cards)).find(Boolean);
@@ -946,7 +1410,7 @@
           });
           pill(pack ? "resume" : "start", 195, y + 412, 261, 47, pack ? "\u7EE7\u7EED\u5077\u5403" : "\u61C2\u4E86\uFF0C\u5F00\u5403\uFF01", red, 19);
         }
-        return { board, result, draft, album, sticker, guide };
+        return { board, result, draft, album, sticker, guide, jump };
       }
       module.exports = { make: make2, position, slot };
     }
@@ -959,7 +1423,8 @@
       var { Round, names } = require_round();
       var { Desk } = require_desk();
       var classroom = require_classroom();
-      var { School, CARDS, LESSONS, STICKERS, pairFor, seed: newSeed } = require_school();
+      var { brief } = require_endless();
+      var { School, CARDS, lessonName, pairFor, seed: newSeed } = require_school();
       var ink = "#21192b";
       var cream = "#fff8e0";
       var yellow = "#ffdb33";
@@ -967,7 +1432,7 @@
       var green = "#096342";
       var white = "#ffffff";
       var clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-      var sprites = ["room", "idle", "turn", "teach", "caught"].concat(names.map((v, i) => "f" + i), STICKERS.map((v, i) => "s" + i));
+      var sprites = ["room", "idle", "turn", "teach", "caught"].concat(names.map((v, i) => "f" + i), Array.from({ length: 12 }, (_, i) => "s" + i));
       var foodCaption = ["\u518D\u6765\u4E00\u7247\uFF01", "\u4E00\u53E3\u95F7\uFF01", "\u560E\u5623\u8106\uFF01", "\u7CD6\u5206\u7206\u8868", "\u5428\u5428\u5428", "\u5494\u5693\uFF01", "\u771F\u9999\uFF01", "\u70AB\u6211\u5634\u91CC"];
       var toNumber = (n, lo, hi) => /^\d{1,10}$/.test(String(n)) && +n >= lo && +n <= hi ? +n : null;
       function init(api) {
@@ -981,7 +1446,7 @@
         const school = new School(api), art = classroom.make({ c, rect, line, oval, label, food, cat, pill, badge, iconButton, table, tray, talk, target, imgs, loaded, school });
         const keys = Object.keys(CARDS);
         function parseVisit(q) {
-          const id = q && toNumber(q.desk, 1, 2147483646), level = q && toNumber(q.lesson, 1, 6);
+          const id = q && toNumber(q.desk, 1, 2147483646), level = q && toNumber(q.lesson, 1, 2147483646);
           if (!id || !level) return null;
           return { seed: id, stage: level, cards: Array.from(new Set(String(q.gear || "").slice(0, 3).split("").filter((k) => /^[0-5]$/.test(k)).map((i) => keys[+i]))) };
         }
@@ -990,7 +1455,9 @@
           return round instanceof Desk;
         }
         function courseState() {
+          const peek = mouse && clock - mouse.since >= 320 && downKey.startsWith("piece") ? +downKey.slice(5) : -1;
           return {
+            peek,
             r: round,
             h: worldH,
             clock,
@@ -1031,7 +1498,7 @@
           last = api.now();
           music2();
           snd("flip");
-          if (stage > 1) note(LESSONS[stage - 1] + " \xB7 \u5403\u5149 " + round.total + " \u4EFD", 1450);
+          if (stage > 1) note(stage > 6 ? brief(stage) : lessonName(stage) + " \xB7 \u5403\u5149 " + round.total + " \u4EFD", stage > 6 ? 2300 : 1450);
         }
         function draft() {
           mode = "draft";
@@ -1097,8 +1564,19 @@
             note(a.name + "\u751F\u6548\u4E86", 1050);
             confetti(189, h * 0.5, 23, true);
             snd("win");
+          } else if (k === "page") {
+            shout = "\u7B2C " + d.n + " \u76D8\uFF0C\u63A5\u7740\u6765\uFF01";
+            matchedAt = clock;
+            toss = [];
+            signals = {};
+            note("\u7B2C " + d.n + " \u76D8 \xB7 \u5171 " + r.rules.plates.length + " \u76D8", 1400);
+            confetti(195, h * 0.45, 29, true);
+            snd("flip");
+          } else if (k === "unseal") {
+            note("\u5C01\u6761\u6495\u6389\u4E86\uFF01", 1050);
+            confetti(195, h * 0.4, 15, false);
           } else if (k === "blocked") {
-            note(d.reason === "queue" ? "\u5148\u6309\u4F4F\u5403\u6389\u4E00\u4EFD" : "\u5148\u70B9\u4E09\u4E2A\u4E00\u6837\u7684\uFF01", 1070);
+            note(d.reason === "sealed" ? "\u518D\u6D88 " + d.left + " \u7EC4\u5C31\u80FD\u6495\u5F00" : d.reason === "queue" ? "\u5148\u6309\u4F4F\u5403\u6389\u4E00\u4EFD" : "\u5148\u70B9\u4E09\u4E2A\u4E00\u6837\u7684\uFF01", 1070);
             snd("flip");
           } else if (k === "bite") {
             snd("bite");
@@ -1135,7 +1613,7 @@
         }
         function openAlbum() {
           returnMode = mode === "result" ? "result" : "home";
-          choose = returnMode === "result" && round && !friend ? round.stage - 1 : school.pin >= 0 ? school.pin : 0;
+          choose = returnMode === "result" && round && !friend ? round.stage - 1 : Math.max(0, school.level - 1 - Number(!school.pending && school.level > 1));
           mode = "album";
           snd("flip");
         }
@@ -1181,6 +1659,29 @@
             case "album":
               openAlbum();
               break;
+            case "pagePrev":
+              choose = Math.max(0, (Math.floor(choose / 6) - 1) * 6);
+              snd("flip");
+              break;
+            case "pageNext":
+              choose = Math.min(Math.floor(school.level / 6) * 6 + 6, (Math.floor(choose / 6) + 1) * 6);
+              snd("flip");
+              break;
+            case "jump":
+              mode = "jump";
+              snd("flip");
+              break;
+            case "hard7":
+            case "hard12":
+            case "hard30":
+            case "hard60":
+              visitor = null;
+              classic = false;
+              launch(+id.slice(4), newSeed(), [], true, true);
+              break;
+            case "climb":
+              launch(round.stage + 1, newSeed(), round.cards, true, true);
+              break;
             case "pin":
               school.pin = school.pin === choose ? -1 : choose;
               school.save();
@@ -1188,7 +1689,7 @@
               back();
               break;
             case "practice":
-              launch(choose + 1, newSeed(), school.cards, true, false);
+              if (school.badges[choose]) launch(choose + 1, newSeed(), school.cards, true, false);
               break;
             case "redo":
               launch(round.stage, round.seed, round.cards, practice, friend);
@@ -1632,22 +2133,34 @@
           iconButton("help", 356, 30);
           rect(100, 14, 190, 34, 17, cream, ink, 2.3);
           badge(119, 30, 10, -0.1);
-          const top = visitor ? "\u540C\u684C\u7684\u7B2C " + visitor.stage + " \u8BFE" : classic ? rival !== null ? "\u540C\u684C\u62FF\u4E86 " + rival + " \u5206" : "\u540C\u684C\u7684 30 \u79D2\u6311\u6218" : school.pending ? "\u8BFE\u95F4\u9009\u5361\u65F6\u95F4\uFF01" : "\u7B2C " + school.level + " \u8BFE \xB7 " + LESSONS[school.level - 1];
+          const top = visitor ? "\u540C\u684C\u7684\u7B2C " + visitor.stage + " \u8BFE" : classic ? rival !== null ? "\u540C\u684C\u62FF\u4E86 " + rival + " \u5206" : "\u540C\u684C\u7684 30 \u79D2\u6311\u6218" : school.pending ? "\u8BFE\u95F4\u9009\u5361\u65F6\u95F4\uFF01" : "\u7B2C " + school.level + " \u8BFE \xB7 " + lessonName(school.level);
           label(top, 202, 31, 14.5, ink, 152);
           if (school.pin >= 0 && !visitor && !classic) {
             const i = school.pin;
             art.sticker(i, 329, h * 0.324, 79, 0.1 + 0.045 * Math.sin(clock * 5e-3), school.badges[i] === 2);
             target("album", 285, h * 0.324 - 42, 89, 86);
           }
+          if (!visitor && !classic) {
+            const y = h * 0.447;
+            c.save();
+            c.translate(323, y);
+            c.rotate(-0.085);
+            rect(-52, -17, 104, 37, 12, ink, ink, 2);
+            rect(-52, -20, 104, 36, 12, "#ff5942", ink, 2.5);
+            badge(-37, -2, 9, 0.17);
+            label("\u8DF3\u7EA7\u6311\u6218", 7, -2, 16, white, 73, ink, 2.6);
+            c.restore();
+            target("jump", 269, y - 23, 109, 47);
+          }
           const first = school.level === 1 && !school.complete;
-          const titleText = visitor ? "\u6311\u6218\u540C\u4E00\u684C\uFF01" : classic ? "\u63A5\u62DB\uFF01\u5077\u5403 30 \u79D2" : school.pending ? school.level === 6 ? "\u9886\u53D6\u6BD5\u4E1A\u793C\u7269" : "\u53BB\u6311\u4E00\u5F20\u88C5\u5907" : first ? "\u5F00\u5403\uFF01\u6E05\u7A7A\u8BFE\u684C" : "\u7EE7\u7EED\u7B2C " + school.level + " \u8BFE";
+          const titleText = visitor ? "\u6311\u6218\u540C\u4E00\u684C\uFF01" : classic ? "\u63A5\u62DB\uFF01\u5077\u5403 30 \u79D2" : school.pending ? "\u6311\u88C5\u5907\uFF0C\u53BB\u7B2C " + (school.level + 1) + " \u8BFE" : first ? "\u5F00\u5403\uFF01\u6E05\u7A7A\u8BFE\u684C" : "\u7EE7\u7EED\u7B2C " + school.level + " \u8BFE";
           pill("start", 195, h * 0.784, 288, 56, titleText, red, 24);
           label(classic ? "\u7167\u83DC\u5355\u51D1\u4E09\u6837\uFF0C\u732B\u56DE\u5934\u5C31\u677E\u624B" : school.pending && !visitor ? "\u8BFE\u95F4\u5956\u52B1\u5DF2\u4FDD\u5B58\uFF0C\u70B9\u4E0A\u9762\u7EE7\u7EED" : "\u51D1\u4E09\u4E2A\u4E00\u6837\u7684\uFF0C\u732B\u56DE\u5934\u5C31\u677E\u624B", 195, h * 0.858, 16, ink, 356, cream, 4);
           if (visitor || classic) {
             pill("learn", 111, h * 0.937, 147, 39, "\u6211\u7684\u95EF\u5173", cream, 16);
             pill("share", 279, h * 0.937, 147, 39, "\u53EB\u540C\u684C\u6765", yellow, 16);
           } else {
-            pill("album", 75, h * 0.937, 124, 39, "\u8D34\u7EB8\u518C " + school.count + "/6", cream, 15);
+            pill("album", 75, h * 0.937, 124, 39, "\u8D34\u7EB8\u518C " + school.count, cream, 15);
             pill("classic", 207, h * 0.937, 119, 39, "30 \u79D2\u6311\u6218", yellow, 16);
             pill(api.desk ? "desk" : "courseShare", 328, h * 0.937, 97, 39, api.desk ? "\u53BB\u81EA\u4E60" : "\u558A\u540C\u684C", cream, 15);
           }
@@ -1848,6 +2361,7 @@
           } else if (mode === "result") art.result(courseState());
           else if (mode === "album") art.album(courseState());
           else if (mode === "draft") art.draft(courseState());
+          else if (mode === "jump") art.jump(courseState());
           else if (mode === "end") summary(h);
           else splash(h);
           for (const a of burst) {
@@ -1947,7 +2461,7 @@
           step(api.now());
           if (mode === "game" && round.frozen || mode === "result" && clock - at < 275) return;
           const p = loc(x, y);
-          mouse = { id, x: p.x, y: p.y };
+          mouse = { id, x: p.x, y: p.y, since: clock };
           downKey = hit(p);
           if (mode !== "game" || paused) return;
           if (downKey === "eat") round.down();
@@ -1961,6 +2475,10 @@
           downKey = "";
           if (b === "eat") {
             if (round) round.up();
+            return;
+          }
+          if (b.startsWith("piece") && clock - origin.since >= 320) {
+            draw();
             return;
           }
           if (cancel || sleeping || mode === "game" && round.frozen || mode === "result" && clock - at < 275) return;
