@@ -1,0 +1,1242 @@
+(() => {
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __commonJS = (cb, mod) => function __require() {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  };
+
+  // project/round.js
+  var require_round = __commonJS({
+    "project/round.js"(exports, module) {
+      "use strict";
+      var names = ["\u62AB\u8428", "\u6C49\u5821", "\u85AF\u6761", "\u751C\u751C\u5708", "\u6C7D\u6C34", "\u66F2\u5947", "\u9E21\u817F", "\u7CD6\u679C"];
+      function dice(seed) {
+        let v = seed >>> 0;
+        return (n) => {
+          v = Math.imul(v, 1664525) + 1013904223 >>> 0;
+          return Math.floor(v / 4294967296 * n);
+        };
+      }
+      function orderOf(seed, i) {
+        const r = dice(seed ^ Math.imul(i + 7, 1199540897));
+        const first = [0, 2, 3, 1][r(4)], a = r(8), b = (a + 1 + r(7)) % 8;
+        return i === 0 ? [first, first, first] : i === 1 ? [1, 2, 4] : i === 2 ? [3, 5, 3] : i % 4 === 0 ? [a, a, a] : i % 3 === 0 ? [a, b, a] : [a, b, r(8)];
+      }
+      function mix(items, r) {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = r(i + 1), q = items[j];
+          items[j] = items[i];
+          items[i] = q;
+        }
+        return items;
+      }
+      function makeSpots(order, seed, round, shuffle) {
+        const r = dice(seed ^ Math.imul(round + 29, 16311971) ^ Math.imul(shuffle + 1, 9753887));
+        const spots = [], busy = round >= 2, rows = busy ? 4 : 3, cols = 5;
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+          spots.push({
+            x: 51 + i * 72 + (r(13) - 6) + (j % 2 ? 4 : -4),
+            y: (j + 0.5 + (r(15) - 7) * 0.01) / rows,
+            tilt: (r(61) - 30) * 0.013,
+            diameter: (busy ? 67 : 76) + r(11),
+            z: r(100)
+          });
+        }
+        const slots = mix(spots.map((_, i) => i), r), forced = {};
+        for (let i = 0; i < 3; i++) forced[slots[i]] = order[i];
+        let extra = 0;
+        for (let i = 0; i < spots.length; i++) {
+          let k = forced[i];
+          if (k === void 0) {
+            k = r(8);
+            if (order.includes(k) && (round === 0 || extra++ > 0)) k = [0, 1, 2, 3, 4, 5, 6, 7].filter((v) => !order.includes(v))[r(8 - new Set(order).size)];
+          }
+          Object.assign(spots[i], { k, id: i, gone: false });
+        }
+        return spots.sort((a, b) => a.z - b.z);
+      }
+      function schedule(seed) {
+        const r = dice(seed ^ 1729784);
+        let out = [], time = 0, n = 0;
+        while (time < 3e4) {
+          let safe = n === 0 ? 4400 : 2200 + 200 * r(7), warn = n <= 1 ? 880 : n <= 3 ? 740 : 640, peek = 820 + r(4) * 150;
+          const fake = n === 1 || n > 1 && r(3) === 1;
+          out.push({ name: "teach", from: time, end: time + safe, bluff: fake ? time + Math.min(safe - 700, 1e3 + 200 * r(5)) : -1 });
+          time += safe;
+          for (const [name, duration] of [["warning", warn], ["watch", peek], ["turn", 440]]) {
+            out.push({ name, from: time, end: time + duration, bluff: -1 });
+            time += duration;
+          }
+          n++;
+        }
+        return out;
+      }
+      var Round = class {
+        constructor(seed, emit) {
+          this.seed = seed;
+          this.emit = emit || function() {
+          };
+          this.events = schedule(seed);
+          this.pos = 0;
+          this.time = 0;
+          this.score = 0;
+          this.meals = 0;
+          this.strikes = 0;
+          this.streak = 0;
+          this.bites = 0;
+          this.shuffleCount = 0;
+          this.nextShuffle = 0;
+          this.held = false;
+          this.end = null;
+          this.frozen = 0;
+          this.round = 0;
+          this.since = 0;
+          this.deal();
+        }
+        get moment() {
+          return this.events[this.pos];
+        }
+        get ready() {
+          return this.have.every(Boolean);
+        }
+        get eating() {
+          return this.held && this.ready && this.moment.name !== "watch" && !this.end && !this.frozen;
+        }
+        get needed() {
+          return this.order.filter((x, i) => !this.have[i]);
+        }
+        deal() {
+          this.order = orderOf(this.seed, this.round);
+          this.have = [false, false, false];
+          this.mouth = 0;
+          this.held = false;
+          this.since = this.time;
+          this.food = makeSpots(this.order, this.seed, this.round, 0);
+          this.shuffleCount = 0;
+          this.nextShuffle = 0;
+        }
+        choose(item) {
+          if (this.end || this.frozen || this.ready || !item || item.gone || !this.food.includes(item)) return false;
+          const slot = this.order.findIndex((v, i) => v === item.k && !this.have[i]);
+          if (slot < 0) {
+            this.emit("miss", { item });
+            return false;
+          }
+          this.have[slot] = true;
+          item.gone = true;
+          this.since = this.time;
+          this.emit("pick", { item, slot, full: this.ready });
+          return true;
+        }
+        shuffle() {
+          if (this.end || this.frozen || this.ready || this.time < this.nextShuffle) return false;
+          this.nextShuffle = this.time + 650;
+          const slots = makeSpots(this.order, this.seed, this.round, ++this.shuffleCount), r = dice(this.seed + this.round * 33879 + this.shuffleCount * 47);
+          const live = mix(this.food.filter((o) => !o.gone), r);
+          this.food = live.map((old, i) => Object.assign({}, slots[i], { k: old.k, id: old.id, ox: old.x, oy: old.y }));
+          this.emit("mix");
+          return true;
+        }
+        down() {
+          if (this.end || this.frozen || this.held) return;
+          if (!this.ready) {
+            this.emit("need", { k: this.needed[0] });
+            return;
+          }
+          this.held = true;
+          if (this.moment.name === "watch") this.catch();
+        }
+        up() {
+          if (this.held && this.moment.name === "warning") this.emit("dodge");
+          this.held = false;
+        }
+        catch() {
+          this.held = false;
+          this.strikes++;
+          this.streak = 0;
+          this.frozen = 1340;
+          this.emit("catch", { n: this.strikes });
+        }
+        consume() {
+          const index = Math.floor(this.mouth / 400) - 1, k = this.order[index];
+          this.score += 10;
+          this.bites++;
+          this.emit("bite", { index, k });
+          if (index === 2) {
+            this.meals++;
+            this.streak++;
+            let bonus = Math.min(5, this.streak) * 20;
+            this.score += bonus;
+            this.emit("combo", { bonus, n: this.streak });
+            this.round++;
+            this.deal();
+          }
+        }
+        finish(reason) {
+          this.end = reason;
+          this.held = false;
+          this.emit("end", { reason });
+        }
+        advance(ms) {
+          if (this.end || !(ms > 0) || !Number.isFinite(ms)) return;
+          let left = ms;
+          while (left > 0 && !this.end) {
+            if (this.frozen > 0) {
+              let d = Math.min(this.frozen, left);
+              this.frozen -= d;
+              left -= d;
+              if (!this.frozen) {
+                if (this.strikes === 2) {
+                  this.finish("caught");
+                  return;
+                }
+                this.emit("reprieve");
+              }
+              continue;
+            }
+            let eating = this.eating;
+            const boundary = this.moment.end, next = Math.min(3e4 - this.time, boundary - this.time, eating ? 400 - this.mouth % 400 : Infinity, left);
+            this.time += next;
+            if (eating) this.mouth += next;
+            left -= next;
+            if (eating && this.mouth % 400 === 0) this.consume();
+            if (this.time >= 3e4) {
+              this.finish("bell");
+              return;
+            }
+            if (this.time === boundary) {
+              this.pos++;
+              const p = this.moment.name;
+              if (p === "warning") this.emit("alert");
+              if (p === "watch" && this.held) this.catch();
+            }
+          }
+        }
+      };
+      module.exports = { Round, names, orderOf, makeSpots, schedule };
+    }
+  });
+
+  // project/play.js
+  var require_play = __commonJS({
+    "project/play.js"(exports, module) {
+      "use strict";
+      var { Round, names } = require_round();
+      var ink = "#21192b";
+      var cream = "#fff8e0";
+      var yellow = "#ffdb33";
+      var red = "#ff4938";
+      var green = "#096342";
+      var white = "#ffffff";
+      var clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+      var sprites = ["room", "idle", "turn", "teach", "caught"].concat(names.map((v, i) => "f" + i));
+      var foodCaption = ["\u518D\u6765\u4E00\u7247\uFF01", "\u4E00\u53E3\u95F7\uFF01", "\u560E\u5623\u8106\uFF01", "\u7CD6\u5206\u7206\u8868", "\u5428\u5428\u5428", "\u5494\u5693\uFF01", "\u771F\u9999\uFF01", "\u70AB\u6211\u5634\u91CC"];
+      var toNumber = (n, lo, hi) => /^\d{1,10}$/.test(String(n)) && +n >= lo && +n <= hi ? +n : null;
+      function init(api) {
+        const canvas2 = api.canvas, c = canvas2.getContext("2d"), imgs = {}, loaded = {}, failed = {};
+        let W, H, S, X, Y, worldW, worldH, dpr, buttons = [], round = null, mode = "loading", paused = false, sleeping = false, destroyed = false;
+        let clock = 0, last = api.now(), mouse = null, downKey = "", burst = [], toss = [], message = "", msgEnd = 0, shakeTime = -1e3, headTime = -1e3, wrong = -1, wrongT = 0;
+        let grin = 0, scoreTime = -1e3, flash = -1e3, beatMark = -1e3, queuedShare = null, joke = 0, stop, loop, previous = -1, lastSound = -999, firstDraw = 0;
+        let muted = !!api.get("quiet"), best = Number(api.get("best")) || 0;
+        const query = api.query || {};
+        let rival = toNumber(query.beat, 0, 99999), keySeed = toNumber(query.seed, 1, 2147483646);
+        function setSize() {
+          const o = api.size(), scale = Math.min(2.75, Math.max(1, o.dpr || 1));
+          W = o.width;
+          H = o.height;
+          dpr = scale;
+          canvas2.width = Math.round(W * dpr);
+          canvas2.height = Math.round(H * dpr);
+          let space = H - o.top - o.bottom;
+          S = Math.min(W / 390, space / 700);
+          worldH = clamp(space / S, 700, 930);
+          worldW = W / S;
+          X = (W - 390 * S) / 2;
+          Y = o.top + (space - worldH * S) / 2;
+        }
+        function load(k) {
+          const img = api.image();
+          delete failed[k];
+          imgs[k] = img;
+          img.onload = () => {
+            loaded[k] = true;
+            if (sprites.every((v) => loaded[v]) && mode === "loading") {
+              mode = "home";
+              firstDraw = clock;
+            }
+          };
+          img.onerror = () => {
+            failed[k] = true;
+          };
+          img.src = api.path + "assets/" + k + (k === "room" ? ".jpg" : ".png");
+        }
+        function beat() {
+          return Math.sin(clock * Math.PI * 2 / 400);
+        }
+        function snd(s) {
+          if (!muted) api.sound(s);
+        }
+        function music2() {
+          api.music(!muted && !paused && !sleeping && mode === "game" && round && !round.end);
+        }
+        function newGame() {
+          mode = "game";
+          paused = false;
+          mouse = null;
+          downKey = "";
+          burst = [];
+          toss = [];
+          msgEnd = 0;
+          shakeTime = -999;
+          flash = -999;
+          wrong = -1;
+          round = new Round(keySeed || 1 + Math.floor(Math.random() * 2147483646), event);
+          last = api.now();
+          music2();
+          snd("flip");
+        }
+        function back() {
+          mode = "home";
+          mouse = null;
+          round = null;
+          paused = false;
+          burst = [];
+          toss = [];
+          joke = 0;
+          msgEnd = 0;
+          music2();
+        }
+        function pause() {
+          if (mode !== "game" || paused || round.end) return;
+          paused = true;
+          mouse = null;
+          round.up();
+          music2();
+        }
+        function resume() {
+          paused = false;
+          mouse = null;
+          last = api.now();
+          music2();
+        }
+        function hide() {
+          sleeping = true;
+          pause();
+          api.music(false);
+        }
+        function show(q) {
+          sleeping = false;
+          last = api.now();
+          let seed = q && toNumber(q.seed, 1, 2147483646);
+          const beat2 = q && toNumber(q.beat, 0, 99999);
+          if (seed && (!round || round.end) && (seed !== keySeed || beat2 !== rival)) {
+            keySeed = seed;
+            rival = beat2;
+            if (mode !== "loading") back();
+          }
+        }
+        function sharing() {
+          const end = !!(round && round.end);
+          if (!round && !keySeed) keySeed = 1 + Math.floor(Math.random() * 2147483646);
+          return { title: end ? "\u6211\u5728\u732B\u8001\u5E08\u773C\u76AE\u5E95\u4E0B\u5077\u5403\u4E86 " + round.bites + " \u53E3\uFF0C\u62FF\u4E86 " + round.score + " \u5206\uFF01\u4F60\u6765\uFF1F" : "\u4E0A\u8BFE\u5077\u5403\u96F6\u98DF\uFF0C\u732B\u4E00\u56DE\u5934\u5C31\u677E\u624B\uFF01", seed: round ? round.seed : keySeed, beat: end ? round.score : null };
+        }
+        function note(s, ms) {
+          message = s;
+          msgEnd = clock + ms;
+        }
+        function confetti(x, y, n, big) {
+          for (let i = 0; i < n; i++) {
+            const theta = Math.random() * Math.PI * 2, v = 1 + Math.random() * 4;
+            burst.push({ x, y, vx: Math.cos(theta) * v * (big ? 1.8 : 1), vy: -2 + Math.sin(theta) * v - (big ? 3 : 0), rot: Math.random() * 6, c: [red, yellow, "#7befe1", cream, "#ff90bb"][i % 5], size: big ? 5 + Math.random() * 4 : 2 + Math.random() * 4, born: clock, life: big ? 1200 : 480 });
+          }
+        }
+        function event(kind, data) {
+          if (kind === "miss") {
+            wrong = data.item.id;
+            wrongT = clock;
+            note("\u8981\u627E" + names[round.needed[0]] + "\uFF01", 690);
+            if (clock - lastSound > 220) {
+              snd("flip");
+              lastSound = clock;
+            }
+          } else if (kind === "pick") {
+            const p = where(data.item);
+            toss.push({ x: p.x, y: p.y, k: data.item.k, to: data.slot, born: clock });
+            snd("flip");
+            confetti(p.x, p.y, 7, false);
+            if (data.full) note("\u9F50\u4E86\uFF01\u6309\u4F4F\u5077\u5403", 780);
+            else msgEnd = 0;
+          } else if (kind === "mix") {
+            shakeTime = clock;
+            snd("flip");
+            note("\u7FFB\u4E2A\u5E95\u671D\u5929\uFF01", 500);
+          } else if (kind === "alert") {
+            snd("alert");
+            api.buzz("light");
+          } else if (kind === "need") {
+            note("\u5148\u627E" + names[data.k], 830);
+            snd("flip");
+          } else if (kind === "dodge") {
+            note("\u5634\u95ED\u4E0A\u4E86\u3002", 630);
+          } else if (kind === "bite") {
+            snd("bite");
+            scoreTime = beatMark = clock;
+            confetti(195, worldH * 0.82, 17, false);
+            api.buzz("light");
+            note(foodCaption[data.k] + " +10", 360);
+          } else if (kind === "combo") {
+            snd("win");
+            flash = clock;
+            confetti(195, worldH * 0.56, 46, true);
+            note(data.n > 1 ? "\u8FDE\u5403 \xD7" + data.n + "  \u52A0 " + data.bonus + " \u5206" : "\u4E00\u4EFD\u4E0B\u809A\uFF01 +" + data.bonus, 1060);
+          } else if (kind === "catch") {
+            mouse = null;
+            downKey = "";
+            snd("caught");
+            api.buzz("heavy");
+          } else if (kind === "reprieve") {
+            note("\u8FD9\u56DE\u5C31\u5F53\u6CA1\u770B\u89C1\u3002", 900);
+          } else if (kind === "end") {
+            mode = "end";
+            mouse = null;
+            downKey = "";
+            previous = best;
+            best = Math.max(best, round.score);
+            api.set("best", best);
+            music2();
+            msgEnd = 0;
+            if (round.end === "bell") {
+              snd("win");
+              confetti(195, worldH * 0.43, 64, true);
+            }
+          }
+        }
+        function rect(x, y, w, h, r, fill, stroke, line2) {
+          r = Math.max(0, Math.min(r, h / 2, w / 2));
+          c.beginPath();
+          c.moveTo(x + r, y);
+          c.lineTo(x + w - r, y);
+          c.quadraticCurveTo(x + w, y, x + w, y + r);
+          c.lineTo(x + w, y + h - r);
+          c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          c.lineTo(x + r, y + h);
+          c.quadraticCurveTo(x, y + h, x, y + h - r);
+          c.lineTo(x, y + r);
+          c.quadraticCurveTo(x, y, x + r, y);
+          c.closePath();
+          if (fill) {
+            c.fillStyle = fill;
+            c.fill();
+          }
+          if (stroke) {
+            c.strokeStyle = stroke;
+            c.lineWidth = line2 || 2;
+            c.stroke();
+          }
+        }
+        function line(pts, color, w, closed, fill) {
+          c.beginPath();
+          c.moveTo(pts[0], pts[1]);
+          for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+          if (closed) c.closePath();
+          if (fill) {
+            c.fillStyle = fill;
+            c.fill();
+          }
+          if (color) {
+            c.strokeStyle = color;
+            c.lineWidth = w;
+            c.stroke();
+          }
+        }
+        function oval(x, y, w, h, col, stroke, l) {
+          c.save();
+          c.translate(x, y);
+          c.scale(w, h);
+          c.beginPath();
+          c.arc(0, 0, 1, 0, Math.PI * 2);
+          c.fillStyle = col;
+          c.fill();
+          if (stroke) {
+            c.lineWidth = (l || 1) / w;
+            c.strokeStyle = stroke;
+            c.stroke();
+          }
+          c.restore();
+        }
+        function label(s, x, y, size2, color, max, edge, w, weight) {
+          c.font = (weight || "bold") + " " + size2 + "px sans-serif";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          const k = max && c.measureText(String(s)).width > max ? max / c.measureText(String(s)).width : 1;
+          c.save();
+          c.translate(x, y);
+          if (k !== 1) c.scale(k, 1);
+          if (edge) {
+            c.lineWidth = w || 4;
+            c.strokeStyle = edge;
+            c.strokeText(String(s), 0, 0);
+          }
+          c.fillStyle = color;
+          c.fillText(String(s), 0, 0);
+          c.restore();
+        }
+        function badge(x, y, n, a) {
+          c.save();
+          c.translate(x, y);
+          c.rotate(a || 0);
+          const v = [];
+          for (let i = 0; i < 10; i++) {
+            let dir = (2 * i / 10 - 0.5) * Math.PI, r = n * (i % 2 ? 0.46 : 1);
+            v.push(Math.cos(dir) * r, Math.sin(dir) * r);
+          }
+          line(v, ink, 2, true, yellow);
+          c.restore();
+        }
+        function target(id, x, y, w, h) {
+          buttons.push({ id, x, y, w, h });
+        }
+        function pill(id, x, y, w, h, labelText, bg, fs) {
+          const dy = downKey === id ? 3 : 0, fx = x - w / 2, fy = y - h / 2 + dy;
+          rect(fx, fy + 5 - dy, w, h, Math.min(19, h * 0.38), ink, ink, 3);
+          rect(fx, fy + 2 - dy / 2, w, h, Math.min(19, h * 0.38), bg === red ? "#b3241c" : bg === yellow ? "#d88714" : "#d2b68a", ink, 2);
+          rect(fx, fy - 2, w, h - 1, Math.min(19, h * 0.38), bg, ink, 2.8);
+          line([fx + 17, fy + 2, fx + w - 17, fy + 2], "rgba(255,255,255,.53)", 2.7);
+          if (labelText) label(labelText, x, y + dy - 1, fs || 17, bg === red ? white : ink, w - 18, bg === red ? "#d62c1f" : null, 1.4, "900");
+          target(id, fx, fy - 4, w, h + 12);
+        }
+        function iconButton(id, x, y) {
+          rect(x - 19, y - 16, 38, 38, 13, ink, ink, 2);
+          rect(x - 19, y - 19, 38, 38, 13, cream, ink, 2.4);
+          if (id === "audio") {
+            line([x - 12, y - 4, x - 8, y - 4, x - 3, y - 9, x - 3, y + 9, x - 8, y + 4, x - 12, y + 4], ink, 1.5, true, ink);
+            if (!muted) for (const r of [6, 10]) {
+              c.beginPath();
+              c.arc(x - 1, y, r, -0.87, 0.87);
+              c.strokeStyle = ink;
+              c.lineWidth = 2.3;
+              c.stroke();
+            }
+            else {
+              line([x + 2, y - 4, x + 10, y + 4], ink, 2.4);
+              line([x + 10, y - 4, x + 2, y + 4], ink, 2.4);
+            }
+          } else if (id === "pause") {
+            for (const s of [-1, 1]) rect(x + 4.5 * s - 2.3, y - 8.5, 4.6, 17, 1.8, ink);
+          } else if (id === "close") {
+            line([x - 6, y - 6, x + 6, y + 6], ink, 3);
+            line([x + 6, y - 6, x - 6, y + 6], ink, 3);
+          } else label("?", x, y + 0.8, 23, ink);
+          target(id, x - 23, y - 23, 46, 46);
+        }
+        function food(k, x, y, n, a, shadow, alpha) {
+          if (!loaded["f" + k]) return;
+          c.save();
+          c.translate(x, y);
+          c.rotate(a || 0);
+          if (alpha !== void 0) c.globalAlpha = alpha;
+          if (shadow) oval(1, n * 0.299, n * 0.4, n * 0.135, "rgba(91,40,16,.18)");
+          c.drawImage(imgs["f" + k], -n / 2, -n / 2, n, n);
+          c.restore();
+        }
+        function cat(clip, i, x, y, h) {
+          if (!loaded[clip]) return;
+          const img = imgs[clip], w = img.width / 4, hh = img.height / { idle: 6, teach: 5, turn: 3, caught: 3 }[clip];
+          c.drawImage(img, i % 4 * w, Math.floor(i / 4) * hh, w, hh, x - h * 7 / 16, y, h * 7 / 8, h);
+        }
+        function talk(s, x, y, w, slant, hot) {
+          c.save();
+          c.translate(x, y);
+          c.rotate(slant);
+          const bg = hot ? "#ffde34" : cream;
+          rect(-w / 2, -18, w, 40, 16, ink, ink, 2);
+          rect(-w / 2, -21, w, 40, 16, bg, ink, 2.3);
+          const direction = x < 190 ? 1 : -1;
+          line([direction * (w * 0.22), 18, direction * (w * 0.45), 29, direction * (w * 0.36), 13], ink, 2.4, false, bg);
+          line([direction * w * 0.21, 17, direction * w * 0.37, 17], bg, 4);
+          label(s, 0, -1, 16, ink, w - 15);
+          c.restore();
+        }
+        function title(y) {
+          const letters = "\u4E0A\u8BFE\u5077\u5403\u96F6\u98DF", angles = [-0.14, -0.06, -0.04, 0.08, -0.06, 0.12];
+          for (const pass of [0, 1, 2]) for (let i = 0; i < letters.length; i++) {
+            let x = 48 + i * 58.8, yy = y + [8, 1, -4, -6, -4, 1][i] + (pass === 0 ? 6 : 0);
+            c.save();
+            c.translate(x, yy);
+            c.rotate(angles[i]);
+            const shade = pass === 0 ? ink : pass === 1 ? "#f69022" : i < 2 ? cream : "#ffe446";
+            label(letters[i], 0, 0, 59, shade, 60, pass < 2 ? ink : shade, pass === 2 ? 1.8 : 9, "900");
+            c.restore();
+          }
+        }
+        function wall(h) {
+          const x = -X / S, y = -Y / S, full = H / S, ww = W / S;
+          if (loaded.room) {
+            if (ww > 510 && loaded.wide) c.drawImage(imgs.wide, x, y, ww, full * 0.99);
+            else c.drawImage(imgs.room, x, y, ww, full * 0.893);
+          } else rect(x, y, ww, full, 0, green);
+        }
+        function table(y, h) {
+          const x = -X / S, w = W / S, end = h + Y / S + 40;
+          rect(x, y - 5, w, end - y + 8, 0, "#7b361b", ink, 3);
+          rect(x, y - 3, w, end - y + 3, 0, "#ffc36a");
+          rect(x, y + 3, w, end - y - 3, 0, "#eaa150");
+          for (let i = 0; i < 8; i++) {
+            const tx = 195 + (i - 3.5) * 84;
+            line([tx, y + 5, tx + (tx - 195) * 0.5, end], "rgba(134,62,20,.35)", 1.4);
+            line([tx + 3, y + 5, tx + 3 + (tx - 195) * 0.5, end], "rgba(255,231,126,.6)", 1.2);
+          }
+          const left = -Math.max(0, (w - 390) / 2), s = 20;
+          c.save();
+          rect(left, y + 15, w, end - y, 0, "#fff2d7");
+          c.clip();
+          for (let i = left; i < left + w; i += s * 2) rect(i, y + 15, s, end - y, 0, "rgba(242,62,44,.31)");
+          for (let j = y + 15; j < end; j += s * 2) rect(left, j, w, s, 0, "rgba(245,44,31,.32)");
+          c.restore();
+        }
+        function tray(y, h) {
+          rect(12, y + 6, 366, h, 37, "#4a261d", ink, 2.5);
+          rect(12, y, 366, h, 37, "#51bfb7", ink, 3);
+          rect(16, y + 2, 358, h - 9, 34, "#a5efe3");
+          rect(20, y + 7, 350, h - 15, 31, "#39847e", ink, 2.1);
+          rect(23, y + 12, 344, h - 24, 28, "#fff0bb");
+          rect(24, y + 18, 342, h - 32, 25, "#fff9e1");
+          for (let i = 0; i < 14; i++) {
+            let x = 40 + i * 87 % 294, b = y + 24 + i * 49 % (h - 50);
+            oval(x, b, 2.2, 1.3, "#e8ba76");
+          }
+        }
+        function splash(h) {
+          const ty = h * 0.535;
+          const bob = Math.sin(clock / 325) * 2;
+          cat("idle", Math.floor(clock / 62.5) % 24, 195, h * 0.223 + bob, h * 0.522);
+          table(ty, h);
+          tray(ty + 8, h * 0.185);
+          let items = [[6, 52, 0.608, 94, -0.19], [4, 295, 0.561, 100, 0.29], [2, 107, 0.553, 115, -0.17], [0, 337, 0.623, 95, 0.1], [5, 211, 0.581, 84, -0.1], [1, 175, 0.626, 139, 0.06], [3, 260, 0.653, 105, 0.11], [7, 78, 0.668, 87, 0.24]];
+          items.forEach(([k, x, y, n, r], i) => food(k, x, h * y + 2.5 * Math.sin(clock / 421 + i), Math.min(n, n * h / 755), r + 0.035 * Math.sin(clock / 490 + i), true));
+          title(h * 0.149);
+          badge(36, h * 0.223, 12, -0.3);
+          badge(344, h * 0.217, 10, 0.22);
+          const chat = ["\u8C01\u5403\u4E1C\u897F\u4E86\uFF1F", "\u6211\u95FB\u5230\u9E21\u817F\u4E86\u3002", "\u662F\u7F51\u8BFE\u7684\u5473\u9053\u3002", "\u4F60\u7ED9\u6211\u4E5F\u6765\u4E00\u53E3\u3002"];
+          talk(chat[joke % 4], 80, h * 0.308, 121, -0.105, false);
+          if (joke % 4 === 3) food(6, 209, h * 0.397, 77, 0.1 + Math.sin(clock / 120) * 0.16, true);
+          target("talk", 16, h * 0.215, 354, ty - h * 0.215);
+          iconButton("audio", 34, 30);
+          iconButton("help", 356, 30);
+          rect(100, 14, 190, 34, 17, cream, ink, 2.3);
+          badge(119, 30, 10, -0.1);
+          label(rival !== null ? "\u540C\u684C\u62FF\u4E86 " + rival + " \u5206" : best ? "\u6700\u9AD8\u7EAA\u5F55  " + best + " \u5206" : "\u732B\u8001\u5E08\u7684 30 \u79D2\u7A81\u51FB\u8BFE", 202, 31, 14.5, ink, 151);
+          pill("start", 195, h * 0.796, 276, 58, "\u5F00 \u5403 \uFF01", red, 28);
+          label("\u51D1\u9F50\u4E09\u6837\uFF0C\u732B\u56DE\u5934\u5C31\u677E\u624B", 195, h * 0.869, 17, ink, 355, cream, 4);
+          if (api.desk) pill("desk", 112, h * 0.943, 143, 37, "\u56DE\u81EA\u4E60\u5BA4", cream, 16);
+          else pill("help", 112, h * 0.943, 143, 37, "\u600E\u4E48\u73A9", cream, 16);
+          pill("share", 278, h * 0.943, 143, 37, "\u53EB\u540C\u684C\u6765", yellow, 16);
+        }
+        function where(item) {
+          const h = worldH, T = h * 0.462 + 11, span = h * 0.337 - 22, t = clamp((clock - shakeTime) / 365, 0, 1), u = 1 - Math.pow(1 - t, 3);
+          let x = item.x, y = item.y, tilt = item.tilt;
+          if (t < 1 && item.ox !== void 0) {
+            x = item.ox + (x - item.ox) * u;
+            y = item.oy + (y - item.oy) * u - 0.093 * Math.sin(t * Math.PI);
+            tilt += 0.65 * Math.sin(t * Math.PI) * (item.id % 2 ? 1 : -1);
+          }
+          if (wrong === item.id && clock - wrongT < 260) x += Math.sin((clock - wrongT) * 0.092) * 5;
+          return { x, y: T + span * y, tilt, n: Math.min(item.diameter, (round.round >= 2 ? span / 4 : span / 3) * 1.18) };
+        }
+        function teacherFrame() {
+          const p = round.moment, dt = round.time - p.from, r = clamp(dt / (p.end - p.from), 0, 1);
+          if (p.name === "watch") return ["idle", Math.floor(dt / 62.5) % 24];
+          if (p.name === "warning" || p.name === "turn") return ["turn", Math.round((p.name === "turn" ? r : 1 - r) * 11)];
+          if (p.bluff >= 0 && round.time >= p.bluff && round.time < p.bluff + 530) return ["turn", 11 - Math.round(5 * Math.sin(Math.PI * (round.time - p.bluff) / 530))];
+          return ["teach", Math.floor(dt / 62.5) % 20];
+        }
+        function play2(h) {
+          let p = round.moment.name, danger = p === "warning" || p === "watch", f = teacherFrame(), has = round.have.filter(Boolean).length;
+          cat(f[0], f[1], 194, h * 0.085, h * 0.406);
+          if (danger) {
+            rect(-X / S, -Y / S, W / S, H / S, 0, p === "watch" ? "rgba(255,32,0,.17)" : "rgba(255,40,10,.08)");
+            for (let j = 0; j < 2; j++) {
+              let xx = j ? 303 : 87;
+              line([xx, h * 0.206, xx + (j ? 18 : -18), h * 0.184], yellow, 6);
+              line([xx, h * 0.225, xx + (j ? 25 : -25), h * 0.224], yellow, 5);
+            }
+          }
+          iconButton("audio", 31, 30);
+          iconButton("pause", 359, 30);
+          const rem = Math.max(0, Math.ceil((3e4 - round.time) / 1e3));
+          rect(62, 12, 118, 36, 15, cream, ink, 2.6);
+          oval(82, 30, 10, 10, yellow, ink, 2);
+          line([82, 24, 82, 30, 87, 31], ink, 1.8);
+          label("\u4E0B\u8BFE " + rem + "s", 135, 31, 16, rem <= 5 ? "#cc291b" : ink, 73);
+          rect(188, 12, 139, 36, 15, cream, ink, 2.6);
+          badge(208, 30, 10, 0.1);
+          label(round.score + " \u5206", 265, 31, clock - scoreTime < 150 ? 23 : 19, ink, 86);
+          const left = 3e4 - round.time;
+          rect(65, 55, 260, 7, 4, "#172c32", ink, 1.6);
+          rect(66, 56, 258 * left / 3e4, 5, 3, left < 5e3 ? red : yellow);
+          const tip = danger ? p === "warning" ? round.held ? "\u5FEB\u677E\u624B\uFF01" : "\u522B\u51FA\u58F0\uFF01" : "\u6211\u770B\u7740\u5462\u3002" : f[0] === "turn" ? "\u55EF\uFF1F" : round.ready ? "\u6709\u70B9\u9999\u554A\u3002" : round.meals ? "\u8FD9\u9898\u9001\u5206\u3002" : "\u770B\u9ED1\u677F\uFF01";
+          talk(tip, 73, h * 0.177, 104, -0.08, danger);
+          rect(291, h * 0.151, 85, 54, 13, "#083b2f", cream, 1.4);
+          label("\u8FD8\u80FD\u88AB\u6293", 333, h * 0.151 + 14, 12, cream, 75);
+          for (let j = 0; j < 2; j++) {
+            const x = 318 + 30 * j, y = h * 0.151 + 35;
+            c.save();
+            c.translate(x, y);
+            c.scale(0.96, 0.94);
+            c.beginPath();
+            c.moveTo(0, 10);
+            c.bezierCurveTo(-23, -4, -7, -16, 0, -6);
+            c.bezierCurveTo(7, -16, 23, -4, 0, 10);
+            c.fillStyle = j < 2 - round.strikes ? "#ff584d" : "#456659";
+            c.fill();
+            c.strokeStyle = "#fffbd5";
+            c.lineWidth = 1.3;
+            c.stroke();
+            c.restore();
+          }
+          const desk = h * 0.397;
+          table(desk, h);
+          rect(14, h * 0.341 + 4, 362, h * 0.109, 20, ink, ink, 2);
+          rect(14, h * 0.341, 362, h * 0.109, 20, "#fff2c5", ink, 3);
+          label(round.round === 0 ? "\u5148\u627E\u9F50" : "\u7B2C " + (round.round + 1) + " \u4EFD", 57, h * 0.38, 16, ink, 71);
+          label(round.ready ? "\u5F00\u5403\uFF01" : has + " / 3", 57, h * 0.414, 16, "#b63121", 74);
+          for (let i = 0; i < 3; i++) {
+            const x = 124 + i * 57, y = h * 0.395, r = round.have[i], eaten = (i + 1) * 400 <= round.mouth;
+            rect(x - 25, y - 26, 50, 52, 14, eaten ? "#faeacb" : r ? "#a3ef9c" : "#fffdf4", r ? "#187644" : "#dfba72", r ? 2.6 : 1.6);
+            if (eaten) label("\u2713", x, y + 1, 30, "#258f49");
+            else {
+              food(round.order[i], x, y, r ? 45 : 41, -0.05, false, r ? 1 : 0.92);
+              if (r) {
+                oval(x + 18, y + 17, 9, 9, "#12804e", cream, 1.5);
+                label("\u2713", x + 18, y + 17, 13, white);
+              }
+            }
+          }
+          pill("shuffle", 319, h * 0.395, 80, 42, round.time < round.nextShuffle ? "\u7FFB\u7740\u5462" : "\u7FFB\u4E00\u7FFB", yellow, 15);
+          tray(h * 0.462, h * 0.337);
+          const hint = !round.ready && round.time - round.since > 3e3;
+          for (const item of round.food) {
+            if (item.gone) continue;
+            const n = where(item);
+            if (hint && item.k === round.needed[0]) oval(n.x, n.y, n.n * 0.49, n.n * 0.49, "#ffe64290", "#ff932e", 2 + beat());
+            food(item.k, n.x, n.y, n.n, n.tilt, true);
+          }
+          for (const q of toss) {
+            const t = clamp((clock - q.born) / 230, 0, 1);
+            food(q.k, q.x + (124 + q.to * 57 - q.x) * t, q.y + (h * 0.395 - q.y) * t - 63 * Math.sin(t * Math.PI), 67 - 27 * t, t * 2, false);
+          }
+          const buttonY = h * 0.884;
+          let caption = round.eating ? "\u56BC\u56BC\u56BC\uFF01" : round.ready ? "\u6309\u4F4F\u5077\u5403" : "\u8FD8\u5DEE " + (3 - has) + " \u6837";
+          if (danger) caption = p === "watch" ? "\u522B\u5403\uFF01" : round.held ? "\u5FEB\u677E\u624B\uFF01" : "\u732B\u56DE\u5934\u4E86\uFF01";
+          pill("eat", 195, buttonY, 294, 55, caption, danger ? red : round.ready ? yellow : cream, 23);
+          for (let i = 0; i < 3; i++) {
+            let x = 83 + i * 17;
+            oval(x, buttonY - 1, 6.3, 6.3, i < Math.floor(round.mouth / 400) ? "#08765c" : "#fff0b2", ink, 1.4);
+          }
+          if (round.ready) {
+            rect(84, buttonY + 15, 222, 5, 3, "#aa690e");
+            rect(84, buttonY + 15, 222 * round.mouth / 1200, 5, 3, "#15825b");
+          }
+          let help = danger ? "\u53EA\u627E\u96F6\u98DF\uFF0C\u5148\u522B\u5403" : round.ready ? "\u6309\u4F4F\u5403\u4E09\u53E3\uFF0C\u56DE\u5934\u9A6C\u4E0A\u677E\u624B" : round.round === 0 ? "\u70B9\u4E09\u4EFD" + names[round.order[0]] + "\uFF0C\u518D\u6309\u4F4F\u5077\u5403" : "\u7167\u5355\u70B9\u96F6\u98DF\uFF0C\u5DE6\u53F3\u5212\u80FD\u7FFB\u5806";
+          label(help, 195, h * 0.956, 16, ink, 360, cream, 4);
+          if (msgEnd > clock && !danger) label(message, 195, h * 0.812, 19, white, 330, ink, 5);
+          if (clock - flash < 720 && round.streak >= 2) label(round.streak + " \u8FDE\u5403\uFF01", 195, h * 0.284, 31, yellow, 309, ink, 6);
+          if (round.frozen) capture(h);
+        }
+        function capture(h) {
+          const cx = 195, cy = h * 0.46, age = 1340 - round.frozen;
+          rect(-X / S, -Y / S, W / S, H / S, 0, "#ff5b2e");
+          for (let i = 0; i < 18; i++) {
+            let a = i * Math.PI / 9 + 4e-4 * age;
+            line([cx, cy, cx + 1300 * Math.cos(a), cy + 1300 * Math.sin(a), cx + 1300 * Math.cos(a + 0.14), cy + 1300 * Math.sin(a + 0.14)], null, null, true, "#ffcc45");
+          }
+          const ht = 390 * 8 / 7;
+          cat("caught", Math.min(11, Math.floor(age / 43)), 195, h * 0.2, ht);
+          label(round.strikes === 1 ? "\u6293\u5230\u4E00\u6B21\uFF01" : "\u53C8\u662F\u4F60\uFF01", 195, h * 0.136, 41, white, 345, ink, 8, "900");
+          rect(-X / S, h * 0.2 + ht - 1, W / S, h, 0, ink);
+          label(age < 470 ? "\u5403\u4EC0\u4E48\u5462\uFF1F" : round.strikes === 1 ? "\u5206\u6211\u4E00\u53E3\uFF01" : "\u4E0B\u8BFE\u6765\u6211\u732B\u7A9D\uFF01", 195, h * 0.2 + ht - 10, 39, yellow, 365, ink, 8, "900");
+          label(round.strikes === 1 ? "\u653E\u4F60\u4E00\u6B21\uFF0C\u518D\u88AB\u6293\u5C31\u4E0B\u8BFE" : "\u96F6\u98DF\u548C\u5634\uFF0C\u4F5C\u6848\u5DE5\u5177\u9F50\u5168\u3002", 195, h * 0.2 + ht + 54, 16, cream, 354);
+        }
+        function summary(h) {
+          const caught = round.end === "caught";
+          cat(caught ? "caught" : "idle", caught ? 4 : Math.floor(clock / 62.5) % 24, 195, h * 0.118, h * 0.497);
+          table(h * 0.475, h);
+          label(caught ? "\u4E0B\u8BFE\uFF0C\u6765\u6211\u732B\u7A9D\uFF01" : "\u94C3\u54CD\u4E86\uFF0C\u5634\u8FD8\u6CA1\u505C\uFF01", 195, h * 0.088, 31, yellow, 358, ink, 6, "900");
+          talk(caught ? "\u888B\u5B50\u5F52\u6211\u3002" : "\u4E0B\u8282\u8FD8\u5E26\u5417\uFF1F", 75, h * 0.292, 112, -0.11, false);
+          let sy = h * 0.463;
+          c.save();
+          c.translate(195, sy);
+          c.rotate(-0.028);
+          rect(-164, -6, 328, h * 0.23, 19, ink, ink, 3);
+          rect(-164, -10, 328, h * 0.23, 19, cream, ink, 3);
+          for (let i = 0; i < 5; i++) line([-155, 16 + i * 29, 155, 16 + i * 29], "#c2e4ef", 1);
+          line([-139, -8, -139, h * 0.23 - 13], "#f58577", 1);
+          label(previous < round.score ? "\u4E2A\u4EBA\u65B0\u7EAA\u5F55\uFF01" : "\u672C\u8282\u5077\u5403\u6210\u7EE9", 0, 15, 17, ink, 285);
+          label(round.score + " \u5206", 0, h * 0.092, 46, "#e83c2f", 277, cream, 5, "900");
+          label("\u5403\u6389 " + round.bites + " \u53E3   \xB7   \u5B8C\u6210 " + round.meals + " \u5355   \xB7   \u88AB\u6293 " + round.strikes + " \u6B21", 0, h * 0.15, 15, ink, 284);
+          label(rival === null ? "\u6700\u9AD8\u7EAA\u5F55 " + best + " \u5206" : round.score === rival ? "\u548C\u540C\u684C\u6253\u5E73\u4E86" : round.score > rival ? "\u6BD4\u540C\u684C\u591A " + (round.score - rival) + " \u5206" : "\u8FD8\u5DEE " + (rival - round.score) + " \u5206\u8FFD\u5E73\u540C\u684C", 0, h * 0.19, 14, green, 277);
+          c.restore();
+          pill("again", 195, h * 0.756, 291, 50, "\u518D\u5077\u5403\u4E00\u6B21", red, 22);
+          pill("share", 195, h * 0.855, 291, 45, "\u53EB\u540C\u684C\u6765\u6BD4\u4E00\u5C40", yellow, 18);
+          pill("home", 195, h * 0.946, 145, 35, "\u56DE\u5230\u6559\u5BA4", cream, 16);
+        }
+        function overlay(h) {
+          rect(-X / S, -Y / S, W / S, H / S, 0, "rgba(9,23,29,.65)");
+          const y = h / 2 - 194;
+          rect(22, y + 7, 346, 388, 29, ink, ink, 3);
+          rect(22, y, 346, 388, 29, cream, ink, 3);
+          iconButton("close", 329, y + 33);
+          label(paused ? "\u5148\u85CF\u597D\uFF0C\u4F11\u606F\u4E00\u4E0B" : "\u5077\u5403\u4E09\u4EF6\u4E8B", 183, y + 45, 24, ink, 251);
+          if (paused) {
+            cat("idle", Math.floor(clock / 62.5) % 24, 195, y + 70, 163);
+            pill("resume", 195, y + 273, 269, 47, "\u7EE7\u7EED\u5077\u5403", red, 19);
+            pill("home", 195, y + 339, 269, 43, "\u7ED3\u675F\u8FD9\u5C40\uFF0C\u56DE\u6559\u5BA4", cream, 16);
+          } else {
+            const rules = [["\u7167\u7740\u70B9\u5355\u627E\u4E09\u6837", "\u70B9\u76D8\u91CC\u7684\u96F6\u98DF\uFF0C\u5DE6\u53F3\u5212\u53EF\u4EE5\u7FFB\u5806\u3002"], ["\u51D1\u9F50\u5C31\u6309\u4F4F\u5077\u5403", "\u6BCF\u53E3 10 \u5206\uFF0C\u8FDE\u7EED\u5403\u5B8C\u6709\u52A0\u5206\u3002"], ["\u732B\u56DE\u5934\uFF0C\u7ACB\u523B\u677E\u624B", "\u76EF\u7740\u4F60\u65F6\u80FD\u627E\u4E0D\u80FD\u5403\uFF0C\u88AB\u6293\u4E24\u6B21\u4E0B\u8BFE\u3002"]];
+            for (let i = 0; i < 3; i++) {
+              const y0 = y + 101 + i * 73;
+              food([1, 3, 6][i], 62, y0 + 3, 46, 0.08, true);
+              label(rules[i][0], 205, y0 - 9, 18, ink, 226);
+              label(rules[i][1], 206, y0 + 16, 14, "#594134", 245);
+            }
+            pill("start", 195, y + 334, 266, 45, "\u77E5\u9053\u4E86\uFF0C\u5F00\u5403\uFF01", red, 19);
+          }
+        }
+        function draw() {
+          c.setTransform(dpr * S, 0, 0, dpr * S, dpr * X, dpr * Y);
+          c.lineCap = "round";
+          c.lineJoin = "round";
+          buttons = [];
+          const h = worldH;
+          wall(h);
+          if (mode === "loading") {
+            const failedCount = Object.keys(failed).length;
+            label("\u4E0A\u8BFE\u5077\u5403\u96F6\u98DF", 195, h * 0.4, 35, yellow, 350, ink, 7);
+            if (failedCount) pill("retry", 195, h * 0.57, 253, 46, "\u96F6\u98DF\u6389\u4E86\uFF0C\u91CD\u65B0\u6361", yellow, 17);
+            else {
+              label("\u6B63\u5728\u5F80\u8BFE\u684C\u91CC\u585E\u96F6\u98DF\u2026", 195, h * 0.51, 18, cream, 350, ink, 3);
+              rect(69, h * 0.558, 252, 16, 8, ink);
+              rect(73, h * 0.558 + 4, 244 * sprites.filter((k) => loaded[k]).length / sprites.length, 8, 4, yellow);
+            }
+            return;
+          }
+          if (mode === "game") play2(h);
+          else if (mode === "end") summary(h);
+          else splash(h);
+          for (const a of burst) {
+            const u = (clock - a.born) / 16;
+            c.save();
+            c.translate(a.x + a.vx * u, a.y + a.vy * u + 0.1 * u * u);
+            c.rotate(a.rot + u * 0.12);
+            c.globalAlpha = Math.min(1, (a.life - u * 16) / 140);
+            rect(-a.size * 0.55, -a.size * 0.5, a.size * 1.2, a.size, 1, a.c);
+            c.restore();
+          }
+          if (mode === "help" || paused) {
+            buttons = [];
+            overlay(h);
+          }
+        }
+        function step(n) {
+          const diff = Math.max(0, Math.floor(n) - Math.floor(last));
+          last = n;
+          if (sleeping) return;
+          if (diff > 1e3 && mode === "game" && !paused) {
+            pause();
+            return;
+          }
+          clock += diff;
+          if (round && mode === "game" && !paused) round.advance(diff);
+          burst = burst.filter((a) => clock - a.born < a.life);
+          toss = toss.filter((a) => clock - a.born < 230);
+        }
+        function render() {
+          if (destroyed) return;
+          if (!sleeping) {
+            step(api.now());
+            draw();
+          }
+          loop = api.frame(render);
+        }
+        function loc(x, y) {
+          return { x: (x - X) / S, y: (y - Y) / S };
+        }
+        function hit(p) {
+          for (let i = buttons.length - 1; i >= 0; i--) {
+            const b = buttons[i];
+            if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b.id;
+          }
+          return "";
+        }
+        function activate(id) {
+          switch (id) {
+            case "audio":
+              muted = !muted;
+              api.set("quiet", muted);
+              music2();
+              if (!muted) snd("flip");
+              else api.silence();
+              break;
+            case "start":
+            case "again":
+              newGame();
+              break;
+            case "home":
+              back();
+              break;
+            case "pause":
+              pause();
+              break;
+            case "resume":
+              resume();
+              break;
+            case "close":
+              if (paused) resume();
+              else back();
+              break;
+            case "share":
+              api.share(sharing());
+              break;
+            case "desk":
+              if (api.desk) api.desk();
+              break;
+            case "help":
+              mode = "help";
+              snd("flip");
+              break;
+            case "talk":
+              joke++;
+              snd(joke % 4 === 3 ? "bite" : "flip");
+              break;
+            case "retry":
+              Object.keys(failed).forEach(load);
+              break;
+            case "shuffle":
+              if (round.ready) note("\u9F50\u4E86\uFF0C\u5F00\u5403\u5427\uFF01", 700);
+              else round.shuffle();
+              break;
+          }
+        }
+        function down(x, y, id) {
+          if (mouse !== null || sleeping) return;
+          api.unlock();
+          step(api.now());
+          if (mode === "game" && round.frozen) return;
+          const p = loc(x, y);
+          mouse = { id, x: p.x, y: p.y };
+          downKey = hit(p);
+          if (mode !== "game" || paused) return;
+          if (downKey === "eat") round.down();
+          else if (!downKey && p.x > 10 && p.x < 380 && p.y > worldH * 0.46 && p.y < worldH * 0.804) downKey = "plate";
+        }
+        function release(x, y, id, cancel) {
+          if (!mouse || mouse.id !== id) return;
+          const origin = mouse, b = downKey;
+          step(api.now());
+          mouse = null;
+          downKey = "";
+          if (b === "eat") {
+            if (round) round.up();
+            return;
+          }
+          if (cancel || sleeping || mode === "game" && round.frozen) return;
+          const p = loc(x, y), dist = Math.hypot(origin.x - p.x, origin.y - p.y);
+          if (b === "plate" && !paused && mode === "game") {
+            if (dist > 37) {
+              round.shuffle();
+              return;
+            }
+            let closest = null, bestD = 1.02;
+            for (let i = round.food.length - 1; i >= 0; i--) {
+              const item = round.food[i];
+              if (item.gone) continue;
+              const f = where(item);
+              let d = Math.hypot(origin.x - f.x, origin.y - f.y) / (f.n * 0.53);
+              if (d < bestD) {
+                closest = item;
+                bestD = d;
+              }
+            }
+            if (closest && !round.ready) round.choose(closest);
+            else if (round.ready) note("\u51D1\u9F50\u4E86\uFF0C\u6309\u4E0B\u65B9\u5077\u5403\uFF01", 900);
+          } else if (b && b === hit(p) && dist < 28) activate(b);
+          draw();
+        }
+        function resize() {
+          if (round) round.up();
+          mouse = null;
+          downKey = "";
+          setSize();
+          draw();
+        }
+        function quit() {
+          destroyed = true;
+          api.cancel(loop);
+          api.music(false);
+          api.silence();
+        }
+        function key(k, on) {
+          if (k === " " && mode === "game" && !paused) {
+            if (on) down(X + 195 * S, Y + worldH * 0.884 * S, -23);
+            else release(X + 195 * S, Y + worldH * 0.884 * S, -23);
+            return;
+          }
+          if (!on) return;
+          if (k === "Enter" && (mode === "end" || mode === "home" || mode === "help")) {
+            api.unlock();
+            newGame();
+          }
+          if (k === "Escape" && mode === "game") {
+            if (paused) resume();
+            else pause();
+          }
+          if (k === "r" && mode === "game" && !paused) round.shuffle();
+        }
+        setSize();
+        sprites.forEach(load);
+        if (api.wide) {
+          const im = api.image();
+          imgs.wide = im;
+          im.onload = () => {
+            loaded.wide = true;
+          };
+          im.src = api.path + "assets/wide.jpg";
+        }
+        render();
+        return { down, release, resize, hide, show, quit, sharing, key, inspect: () => ({ mode, round, paused, buttons, worldH, X, Y, S, muted }) };
+      }
+      module.exports = init;
+    }
+  });
+
+  // browse.js
+  var play = require_play();
+  var element = (s) => document.querySelector(s);
+  var canvas = element("canvas");
+  var vol = { bgm: 0.43, flip: 0.56, bite: 0.8, win: 0.68, alert: 0.75, caught: 0.76 };
+  var tracks = {};
+  var buf = {};
+  var make = (n) => {
+    let a = new Audio("assets/" + n + ".mp3");
+    a.preload = "auto";
+    a.volume = vol[n];
+    a.setAttribute("playsinline", "");
+    a.loop = n === "bgm";
+    tracks[n] = a;
+    return a;
+  };
+  var ctx;
+  var started = false;
+  var active = false;
+  var liveSound = /* @__PURE__ */ new Set();
+  Object.keys(vol).forEach(make);
+  function unlock() {
+    if (!started) {
+      started = true;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ctx = new AC();
+        for (const k in tracks) if (k !== "bgm") fetch(tracks[k].src).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b, (buffer) => buf[k] = buffer)).catch(() => {
+        });
+      } catch (e) {
+      }
+    }
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {
+    });
+  }
+  function sound(k) {
+    if (buf[k] && ctx && ctx.state === "running") {
+      let src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf[k];
+      g.gain.value = vol[k];
+      src.connect(g);
+      g.connect(ctx.destination);
+      liveSound.add(src);
+      src.onended = () => liveSound.delete(src);
+      src.start();
+      return;
+    }
+    const a = tracks[k];
+    a.currentTime = 0;
+    a.play().catch(() => {
+    });
+  }
+  function silence() {
+    liveSound.forEach((n) => {
+      try {
+        n.stop();
+      } catch (e) {
+      }
+    });
+    liveSound.clear();
+    Object.keys(tracks).forEach((k) => {
+      if (k !== "bgm") tracks[k].pause();
+    });
+  }
+  function music(on) {
+    active = !!on;
+    const a = tracks.bgm;
+    if (active) {
+      a.play().catch(() => {
+        if (active) canvas.addEventListener("pointerdown", () => {
+          if (active) a.play().catch(() => {
+          });
+        }, { once: true });
+      });
+    } else a.pause();
+  }
+  function get(k) {
+    try {
+      return JSON.parse(localStorage.getItem("jd.snack." + k));
+    } catch (e) {
+      return null;
+    }
+  }
+  function set(k, v) {
+    try {
+      localStorage.setItem("jd.snack." + k, JSON.stringify(v));
+    } catch (e) {
+    }
+  }
+  function size() {
+    const css = getComputedStyle(document.documentElement);
+    const top = parseFloat(css.getPropertyValue("--st")) || 0, bt = parseFloat(css.getPropertyValue("--sb")) || 0;
+    return { width: canvas.clientWidth, height: canvas.clientHeight, top, bottom: bt, dpr: devicePixelRatio };
+  }
+  var panel = element("dialog");
+  var pic = element("#photo");
+  var addr = element("#url");
+  var copy = element("#copy");
+  var save = element("#save");
+  async function share(m) {
+    const link = location.protocol === "file:" ? new URL("https://mars-1010.github.io/judeng-study/snack/") : new URL(location.pathname, location.origin);
+    link.searchParams.set("seed", m.seed);
+    if (m.beat !== null) link.searchParams.set("beat", m.beat);
+    addr.value = link.href;
+    copy.textContent = "\u590D\u5236\u94FE\u63A5";
+    element("h2").textContent = m.beat === null ? "\u53EB\u540C\u684C\u6765\u5077\u5403" : "\u6211\u7684\u5077\u5403\u6218\u7EE9";
+    pic.hidden = true;
+    save.hidden = true;
+    element("dialog p").textContent = "\u957F\u6309\u56FE\u7247\u4FDD\u5B58\uFF0C\u53D1\u7ED9\u540C\u684C\u626B\u7801\u63A5\u62DB\u3002";
+    if (typeof panel.showModal === "function") panel.showModal();
+    else {
+      panel.setAttribute("open", "");
+      panel.classList.add("fallback");
+    }
+    try {
+      let label2 = function(t, size2, color, y2) {
+        g.font = "900 " + size2 + "px sans-serif";
+        g.fillStyle = g.strokeStyle = color;
+        g.lineWidth = 1.6;
+        g.fillText(t, 45, y2, 480);
+        g.strokeText(t, 45, y2, 480);
+      };
+      var label = label2;
+      const im = new Image();
+      im.src = "assets/share.jpg";
+      if (im.decode) await im.decode();
+      else await new Promise((resolve, reject) => {
+        im.onload = resolve;
+        im.onerror = reject;
+      });
+      const grid = window.challengeQR(link.href), c = document.createElement("canvas"), g = c.getContext("2d");
+      c.width = 900;
+      c.height = 1060;
+      const rect = (x2, y2, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x2, y2, w, h);
+      };
+      rect(0, 0, 900, 1060, "#fff8e8");
+      g.drawImage(im, 0, 0, 900, 720);
+      for (let i = 0; i < 24; i++) {
+        rect(0, 730 + i * 35, 900, 1.5, "#acd2ef77");
+        rect(i * 40, 720, 1.5, 340, "#acd2ef77");
+      }
+      label2(m.beat === null ? "\u732B\u4E00\u56DE\u5934" : "\u4E0A\u8BFE\u5077\u5403\u4E86", 54, "#241e2b", 816);
+      label2(m.beat === null ? "\u9A6C\u4E0A\u677E\u624B\uFF01" : m.beat + " \u5206", 77, "#dc362d", 912);
+      label2("\u957F\u6309\u626B\u7801\uFF0C\u540C\u4E00\u5C40\u4F60\u6765\u8BD5\u8BD5", 35, "#241e2b", 1001);
+      const cell = Math.floor(320 / (grid.length + 8)), side = (grid.length + 8) * cell, x = 720 - Math.floor(side / 2), y = 890 - Math.floor(side / 2);
+      rect(x, y, side, side, "#fff");
+      grid.forEach((row, j) => row.forEach((v, i) => {
+        if (v) rect(x + (i + 4) * cell, y + (j + 4) * cell, cell, cell, "#121221");
+      }));
+      pic.src = save.href = c.toDataURL();
+      pic.hidden = save.hidden = false;
+    } catch (e) {
+      element("dialog p").textContent = "\u590D\u5236\u4E0B\u9762\u7684\u94FE\u63A5\uFF0C\u53EB\u540C\u684C\u6765\u8BD5\u8BD5\u3002";
+    }
+  }
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(addr.value);
+      copy.textContent = "\u590D\u5236\u597D\u4E86";
+    } catch (e) {
+      addr.focus();
+      addr.select();
+      addr.setSelectionRange(0, addr.value.length);
+      copy.textContent = "\u957F\u6309\u590D\u5236";
+    }
+  };
+  addr.onclick = () => {
+    addr.select();
+    addr.setSelectionRange(0, addr.value.length);
+  };
+  function closeShare() {
+    if (typeof panel.close === "function") panel.close();
+    else panel.removeAttribute("open");
+  }
+  element("#close").onclick = closeShare;
+  panel.onclick = (e) => {
+    if (e.target === panel) {
+      const r = panel.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientY < r.top || e.clientX > r.right || e.clientY > r.bottom) closeShare();
+    }
+  };
+  var scene = play({ canvas, wide: true, image: () => new Image(), size, path: "", query: Object.fromEntries(new URLSearchParams(location.search)), now: () => performance.now(), frame: (f) => requestAnimationFrame(f), cancel: (i) => cancelAnimationFrame(i), get, set, unlock, music, sound, silence, share, buzz() {
+  }, desk: () => {
+    location.href = "../?study=1";
+  } });
+  if (window.PointerEvent) {
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      e.preventDefault();
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch (e2) {
+      }
+      scene.down(e.clientX, e.clientY, e.pointerId);
+    });
+    for (let n of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(n, (e) => scene.release(e.clientX, e.clientY, e.pointerId, n !== "pointerup"));
+  } else {
+    for (let n of ["touchstart", "touchcancel", "touchend"]) canvas.addEventListener(n, (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (n === "touchstart") scene.down(t.clientX, t.clientY, t.identifier);
+        else scene.release(t.clientX, t.clientY, t.identifier, n === "touchcancel");
+      }
+    }, { passive: false });
+  }
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  window.addEventListener("keydown", (e) => {
+    if (!panel.open && !e.repeat && [" ", "Enter", "Escape", "r"].includes(e.key)) {
+      e.preventDefault();
+      scene.key(e.key, true);
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (!panel.open) scene.key(e.key, false);
+  });
+  window.addEventListener("resize", scene.resize);
+  window.addEventListener("pagehide", scene.hide);
+  window.addEventListener("pageshow", () => scene.show());
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      scene.hide();
+      silence();
+    } else scene.show();
+  });
+  window.addEventListener("blur", () => {
+    scene.hide();
+    silence();
+  });
+  window.addEventListener("focus", () => scene.show());
+})();
