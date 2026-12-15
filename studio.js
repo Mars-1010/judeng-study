@@ -60,7 +60,7 @@ function remaining(){return !timer?minutes*60:timer.paused?timer.left:Math.max(0
 async function keep(){if(wake||!navigator.wakeLock||!timer||timer.paused||document.hidden)return;try{const temp=await navigator.wakeLock.request('screen');if(!timer||timer.paused){temp.release();return}wake=temp;temp.addEventListener('release',()=>{if(wake===temp)wake=null})}catch{}}
 function release(){wake?.release().catch(()=>{});wake=null}
 function render(){
-const on=!!timer;$('.desk').classList.toggle('active',on);$('#choices').hidden=on;$('#goalForm').hidden=on;$('#currentGoal').hidden=!on;$('#phase').hidden=!on;$('#end').hidden=!on;$('.meter').hidden=!on;
+const on=!!timer; if(on&&window.recessRoom)window.recessRoom.leave(); $('.desk').classList.toggle('active',on);$('#choices').hidden=on;$('#goalForm').hidden=on;$('#currentGoal').hidden=!on;$('#phase').hidden=!on;$('#end').hidden=!on;$('.meter').hidden=!on;
 $('#aiGo').hidden=on;$('#aiGo').disabled=preparing;$('#go').disabled=!on&&preparing;
 $('#aiGo span').textContent=preparing?'镜头准备中…':'AI 陪学';
 $('#go').className=on?'primary':'secondary';
@@ -139,6 +139,7 @@ function finish(early=false){
  const repaired=existing&&obs&&!existing.observation;
  if(repaired){rec.observation=obs;rec.film=obs.film;save('history',used)}
  if(!existing){
+  if(rec.complete&&rec.seconds>=60){save('ticket',1);rec.ticket=true}
   used.unshift(rec);used=used.slice(0,500);save('history',used);if(!early)pulse('finish');
   if(!early&&!rec.film)chime(true)
  }
@@ -175,7 +176,7 @@ function showReview(rec){
  show(rec.film?'猫的自习报告':rec.complete?'时间到，猫还站着。':'这一轮先到这里',
   '<div class="resultPic">'+frame(pic,'')+'<span><strong>'+msg+'</strong>本轮计时 '+formatLength(rec.seconds)+
   (rec.goal?'<span class="reviewGoal">'+esc(rec.goal)+'</span>':'')+'</span></div>'+
-  reportCard(rec)+link+(rec.disputed?note('已在本机标记误判，这轮只计时长。'):'')+
+  (rec.ticket&&load('ticket',0)?'<button class="gotTicket" data-act="recess">免抓券 × 1　去挑战猫老师</button>':'')+reportCard(rec)+link+(rec.disputed?note('已在本机标记误判，这轮只计时长。'):'')+
   (rec.asked?note('猫查岗 '+rec.asked+' 次。你的回答不影响结局。'):'')+
   '<details class="reviewVote"><summary>这只猫有帮到你吗？</summary><div class="rate">'+btn('like','有，想再来',rec.vote==='like'?'picked':'')+btn('dislike','没什么用',rec.vote==='dislike'?'picked':'')+'</div></details>'+
   '<div class="row">'+btn('card','保存打卡图')+btn('rest','休息 5 分钟','lightbtn')+'</div>'+btn('again','准备下一轮','textbtn full'))
@@ -541,16 +542,16 @@ async function copy(){try{await navigator.clipboard.writeText($('#link').value);
 async function card(rec){lastRound=rec;show('自习打卡',`<img id="cardPic" alt="本轮自习打卡图">${rec.goal?'<label class="check"><input type="checkbox" id="include">在图片上显示本轮目标</label>':''}<p class="sub">长按图片可保存。二维码只包含自习室链接。</p><div class="row">${btn('close','关闭')}${btn('savecard','下载打卡图','lightbtn')}</div>`);
 const pic=$('#cardPic'),input=$('#include');async function draw(){const c=document.createElement('canvas');c.width=900;c.height=1200;const g=c.getContext('2d');g.fillStyle='#0c1029';g.fillRect(0,0,900,1200);const scene=$('#scene');try{await scene.decode();const w=scene.naturalHeight*900/755;g.drawImage(scene,scene.naturalWidth-w,0,w,scene.naturalHeight,0,0,900,755)}catch{}g.fillStyle='#fff5dc';g.font='bold 43px sans-serif';g.fillText('橘灯自习室',54,840);g.fillStyle='#ffca69';g.font='bold 60px sans-serif';g.fillText('专注了 '+formatLength(rec.seconds),50,938,585);g.font='34px sans-serif';g.fillStyle='#edeaf9';const words=input?.checked?rec.goal:'我坐着学，猫站着陪。';g.fillText(Array.from(words).slice(0,15).join('')+(Array.from(words).length>15?'…':''),54,1020,568);g.fillStyle='#c1c5d8';g.font='29px monospace';g.fillText(localDay(new Date(rec.at)),54,1114);const q=window.jdCode;if(q){let sc=Math.floor(220/(q.length+8)),side=(q.length+8)*sc;g.fillStyle='#fff';g.fillRect(657,875,side,side);g.fillStyle='#070d22';q.forEach((row,i)=>Array.from(row).forEach((x,j)=>{if(x==='1')g.fillRect(657+(j+4)*sc,875+(i+4)*sc,sc,sc)}));g.fillStyle='#eee3d2';g.font='24px sans-serif';g.fillText('扫码来坐坐',692,1115)}pic.src=c.toDataURL('image/png')}
 if(input)input.onchange=draw;draw()}
-function about(){show('关于橘灯',`<p>点「AI 陪学」，同意开镜头后到点自动放映。镜头默认关闭，也可以只计时。「摸鱼测谎局」能玩剧情或挑战对视。猫不会测谎，也不能核实作业进度。</p><p class="sub">计时、目标、查岗汇总时长、回应次数、结局和纠错标记只存在此浏览器。镜头由本机模型识别，不传画面。猫的对话是预写的，不会读取你的聊天。</p><p class="sub">此版本没有站内用量统计。自习记录、镜头判定和声音设置与其他网址不互通。托管服务可能保留连接日志。</p><div class="minilinks">${btn('papers','参考文献与规则','textbtn')}${btn('origins','看原梗 ↗','textbtn')}</div><div class="row">${btn('close','知道了','lightbtn')}</div>`)}
+function about(){show('关于橘灯',`<p>点「AI 陪学」，同意开镜头后到点自动放映。镜头默认关闭，也可以只计时。「摸鱼测谎局」能玩剧情或挑战对视。猫不会测谎，也不能核实作业进度。</p><p class="sub">偷玩挑战不开镜头，个人纪录和免抓券保存在本机。挑战链接仅包含偷玩时长和是否被抓。计时、目标、查岗汇总时长、回应次数、结局和纠错标记只存在此浏览器。镜头由本机模型识别，不传画面。猫的对话是预写的，不会读取你的聊天。</p><p class="sub">此版本没有站内用量统计。自习记录、镜头判定和声音设置与其他网址不互通。托管服务可能保留连接日志。</p><div class="minilinks">${btn('papers','参考文献与规则','textbtn')}${btn('origins','看原梗 ↗','textbtn')}</div><div class="row">${btn('close','知道了','lightbtn')}</div>`)}
 function adjust(){show('自定义时长',`<form id="dur"><label for="mins">专注时长（1 到 99 分钟）</label><input style="margin-top:12px" id="mins" type="number" min="1" max="99" inputmode="numeric" step="1" required value="${minutes}"><button type="submit" class="lightbtn full">确定</button></form>`);$('#mins').select();$('#dur').onsubmit=e=>{e.preventDefault();choose(Number($('#mins').value));close()}}
 function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('此浏览器暂不支持全屏'));else toast('请通过浏览器菜单进入全屏')}
-const actions={go,outsideCopy,autostudy:()=>consent(false),plain:()=>{close();if(!timer&&!preparing)begin(false)},close,history,invite,full,adjust,copy,about,sound:sounds,cam:camInfo,camstart:camStart,camstop:()=>camStop('摄像头已关闭'),cat:()=>{say(lines[catIndex++%lines.length])},
+const actions={go,recess:()=>{if(!timer&&!cameraOn()&&!preparing){reviewEnd();close();window.recessRoom?.open()}},outsideCopy,autostudy:()=>consent(false),plain:()=>{close();if(!timer&&!preparing)begin(false)},close,history,invite,full,adjust,copy,about,sound:sounds,cam:camInfo,camstart:camStart,camstop:()=>camStop('摄像头已关闭'),cat:()=>{say(lines[catIndex++%lines.length])},
 end:()=>{if(timer?.break){finish(true);return}show('提前结束？',`<p>已专注 ${formatLength(Math.max(0,timer.total-remaining()))}。结束后会保留实际用时。</p><div class="row">${btn('close','回到计时')}${btn('confirmEnd','结束本轮','lightbtn')}</div>`)},
 confirmEnd:()=>finish(true),replay:()=>{if(lastRound?.film)projectFilm(lastRound.film)},dispute:()=>response('dispute'),like:()=>response('like'),dislike:()=>response('dislike'),
 again:()=>{reviewEnd();close();goal.focus()},rest:()=>{reviewEnd();close();begin(true)},card:()=>card(lastRound),savecard:()=>{const pic=$('#cardPic');if(!pic.src)return;const a=document.createElement('a');a.download='橘灯自习打卡.png';a.href=pic.src;a.click();pulse('invite')},
 native:async()=>{try{await navigator.share({title:'橘灯自习室',text:'来陪我学一轮。猫都站半天了。',url:shareURL});pulse('invite')}catch(e){if(e.name!=='AbortError')copy()}},
 clear:()=>show('清空自习记录？',`<p>会删除本浏览器保存的所有历史自习记录，删除后无法恢复。</p><div class="row">${btn('history','取消')}${btn('clearall','确认清空','lightbtn')}</div>`),
-clearall:()=>{used=[];save('history',[]);reviewEnd();rounds();close();toast('自习记录已清空')}};
+clearall:()=>{save('ticket',null);save('fishBest',null);used=[];save('history',[]);reviewEnd();rounds();close();toast('自习记录已清空')}};
 function videoRoom(){
  show('这只猫，眼熟吗？',`<article class="papers">${frame(1,'灵感放映室　/　LowPolyPaws')}<p>那只戴小帽子、站得比人还直的虎斑猫，是 ${link('https://www.youtube.com/@LowPolyPaws','LowPolyPaws')} 系列的主角。下面几条来自作者频道。</p>
  <h3>帽子猫给你递玫瑰</h3><p>${link('https://www.youtube.com/shorts/cBtIhhb6tcU','Is Your Cat’s Love Real?!')}<br>把花塞给人类，自己倒先害羞了。在 AI 陪学里，整轮表现比较平稳，猫就会来送花。</p>
@@ -587,8 +588,14 @@ Object.assign(actions,{
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.min&&!timer)choose(+b.dataset.min);else if(b.dataset.sound)sound(b.dataset.sound);else if(b.dataset.log){const rec=used.find(r=>r.id===b.dataset.log);if(rec)card(rec)}else actions[b.dataset.act]?.()});
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});modal.addEventListener('close',()=>{if(!modal.open&&review)reviewEnd()});
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!cinema.open&&!modal.open&&!e.repeat&&!e.target.closest('button,input,textarea,select')){e.preventDefault();if(timer)go();else if(!preparing)consent(false)}});
+document.addEventListener('keydown',e=>{if(!$('#room').hidden&&e.code==='Space'&&!cinema.open&&!modal.open&&!e.repeat&&!e.target.closest('button,input,textarea,select')){e.preventDefault();if(timer)go();else if(!preparing)consent(false)}});
 if(!document.documentElement.requestFullscreen)$('[data-act="full"]').hidden=true;
+window.JDDesk={
+ canPlay:()=>!timer&&!review&&!preparing&&!cameraOn()&&!testing&&!modal.open&&!cinema.open,
+ show:()=>{render();document.title=timer?document.title:'橘灯自习室 · 伪人猫陪学'},
+ oneMinute:()=>{if(!timer&&!preparing){choose(1,false);consent(false)}},
+ get:load,set:save,audio,toast
+};
 render();if(timer){say(timer.paused?'在等你。腿已经站直了。':'你刷新了。我没动。');tick();keep()}else if(review){const rec=used.find(r=>r.id===review);if(rec)showReview(rec)}else if(used.length)say('你又来了。我还没坐。');
 if(tryMinute&&!timer)consent(false);else if(directCinema)filmMenu();else if(!modal.open&&!timer&&directPlay)patrol(false);
 })();

@@ -1,10 +1,11 @@
 <!doctype html><html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="format-detection" content="telephone=no,email=no,address=no"><meta name="mobile-web-app-capable" content="yes">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1230"><title>橘灯自习室 · 伪人猫的摸鱼测谎局</title>
-<meta name="description" content="和伪人猫对视 15 秒，反过来审它，或一起专注 25 分钟。开启 AI 陪学，让猫看整轮动作，到点自动送花或扛包袱。娱乐互动，不能判断真假。">
-<meta property="og:title" content="橘灯自习室｜伪人猫的摸鱼测谎局"><meta property="og:description" content="学完这轮，猫会给你送花，还是扛着包袱回家？打开就能计时，也可以让它在本机陪学。"><meta property="og:image" content="https://mars-1010.github.io/judeng-study/night.webp"><meta property="og:type" content="website">
-<link rel="icon" href="./favicon.svg"><link rel="preload" href="./night.webp" as="image"><link rel="stylesheet" href="./style.css?v=5">
-<script defer src="./camera.js?v=5"></script><script defer src="./verdict.js?v=5"></script><script defer src="./studio.js?v=5"></script>
+<meta name="theme-color" content="#ffcf75"><title>上课偷玩手机｜猫一回头就松手</title>
+<meta name="description" content="按住偷玩，猫一回头就松手。15 秒免开镜头挑战，还有伪人猫陪你自习，学完领免抓券。">
+<meta property="og:title" content="上课偷玩手机｜猫一回头就松手"><meta property="og:description" content="上课就 15 秒，你能偷玩几秒？被猫老师逮了就回来陪我自习。"><meta property="og:image" content="https://mars-1010.github.io/judeng-study/challenge.jpg"><meta property="og:type" content="website">
+<link rel="icon" href="./favicon.svg"><link rel="preload" href="./teacher.webp" as="image"><link rel="stylesheet" href="./style.css?v=5">
+<script defer src="./camera.js?v=5"></script><script defer src="./verdict.js?v=5"></script><script defer src="./studio.js?v=6"></script>
+<link rel="stylesheet" href="./recess.css?v=6"><script defer src="./recess.js?v=6"></script>
 </head><body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs"><defs>
 <symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16m12-16v16M2 9h4m12 0h4M2 15h4m12 0h4M10 9l5 3-5 3z"/></symbol>
@@ -22,11 +23,53 @@
 <symbol id="adjust" viewBox="0 0 24 24"><path d="M3 7h7m5 0h6M3 17h3m5 0h10"/><circle cx="12.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
 <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
 </defs></svg>
+<section id="recess" aria-label="上课偷玩手机，15 秒反应挑战" data-mode="intro" hidden>
+ <div class="room-bg"></div>
+ <div class="arc-top">
+  <div class="arc-brand"><img src="./favicon.svg" alt="">橘灯自习室</div>
+  <div class="arc-links">
+   <button type="button" id="arc-sound" aria-label="关闭音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path class="speaker" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
+   <button type="button" id="to-desk"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>去自习</button>
+  </div>
+ </div>
+ <div id="teacher" aria-hidden="true"><div class="teacher-shadow"></div><div class="actor"></div></div>
+ <button id="teacher-joke" type="button" aria-label="戳戳猫老师"><span id="speechCat">最后讲两句。</span></button>
+ <div class="opening">
+  <h1><img class="chalk-logo" src="./chalk-logo.svg" alt="上课偷玩手机"></h1>
+  <p class="rule">猫一回头，<em>立刻松手！</em></p>
+  <div class="record"><svg viewBox="0 0 24 24"><path d="M6 3h12v5q0 7-6 7T6 8V3Zm6 12v5m-5 1h10M6 5H2q0 7 6 7M18 5h4q0 7-6 7"/></svg><span id="record-text">15 秒挑战</span><b></b><span id="record-right">不用开镜头</span></div>
+ </div>
+ <div id="score-box" hidden>
+  <p id="score-label">偷偷刷了</p><div id="fish-score"><strong>0.00</strong><small> 秒</small></div>
+  <div class="timetable"><span id="bell-time">15.0 秒后下课</span><div class="time-track"><i></i></div></div>
+ </div>
+ <div class="phone-hand" aria-hidden="true"><div class="glass"><div class="mini-film"></div><div class="phone-caption"></div><i></i><b>♥</b><em></em></div></div>
+ <div id="action-area">
+  <div id="arc-fx" role="status"></div>
+  <button type="button" id="steal" aria-pressed="false" aria-describedby="holdHelp">
+   <svg viewBox="0 0 36 42" class="picon"><g transform="rotate(-15 18 21)"><rect x="7" y="3" width="22" height="36" rx="5" fill="#13283b" stroke="#13283b" stroke-width="3"/><rect x="9" y="5" width="18" height="29" rx="2.5" fill="#afffff" stroke="none"/><path d="M12 21l10-11m-9 17 10-11" stroke="white" stroke-width="2.5"/><path d="M16 36.5h4" stroke="#fff"/></g></svg>
+   <span>按住偷玩</span>
+  </button>
+  <p id="holdHelp">按住屏幕上的按钮，松手就藏好手机</p>
+ </div>
+ <div class="siren" aria-hidden="true"></div>
+ <div class="caught-snap" hidden><div></div><strong>抓 到 了！</strong></div>
+ <div id="report" hidden>
+  <p class="report-title"></p>
+  <div class="rscore"><strong id="my-result"></strong> 秒</div>
+  <div id="record-line"></div>
+  <div class="result-acts"><button id="retry">再来一局</button><button id="challenge-pal">挑战同桌</button></div>
+  <button id="earn-pass">自习 1 分钟，领免抓券</button>
+  <div id="copy-help" hidden><input type="text" readonly aria-label="发给朋友的挑战链接"><span>长按复制，发给同桌</span></div>
+ </div>
+ <div id="paperbits" aria-hidden="true"></div>
+ <button id="arc-ticket" type="button" hidden>免抓券 ×1</button>
+</section>
 <div id="room">
 <div class="art"><img src="./night.webp" id="scene" alt="一只直挺挺站在书桌上的橘猫，正盯着屏幕前的你。" fetchpriority="high"></div>
 <header>
 <div class="brand"><img src="./favicon.svg" width="42" height="38" alt=""><h1>橘灯自习室</h1></div>
-<nav><button data-act="cinema" title="结局放映室" aria-label="结局放映室"><svg aria-hidden="true"><use href="#film"/></svg><span>结局放映室</span></button>
+<nav><button id="playHook" title="上课偷玩手机" aria-label="上课偷玩手机" hidden><svg viewBox="0 0 24 24"><path d="M7 6h10q3 0 4 6l1 5q-1 5-6 0H8q-5 5-6 0l1-5q1-6 4-6Z M6 11h5m-2.5-2.5v5M16 10v.5m2 2v.5"/></svg><span>偷玩一局</span></button><button data-act="cinema" title="结局放映室" aria-label="结局放映室"><svg aria-hidden="true"><use href="#film"/></svg><span>结局放映室</span></button>
 <button data-act="history" title="自习记录"><svg><use href="#history"/></svg><span>自习记录</span></button>
 <button data-act="invite" title="邀请同桌"><svg><use href="#invite"/></svg><span>邀请同桌</span></button>
 <button data-act="full" class="square" aria-label="全屏" title="全屏"><svg><use href="#full"/></svg></button></nav>
