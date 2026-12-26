@@ -2530,21 +2530,62 @@ SOFTWARE.
           }
           c.restore();
         }
+        const textCache = /* @__PURE__ */ new Map();
+        const makeCanvas = typeof document !== "undefined" && document.createElement ? (w, h) => {
+          const v = document.createElement("canvas");
+          v.width = w;
+          v.height = h;
+          return v;
+        } : null;
         function label(s, x, y, size2, color, max, edge, w, weight) {
+          s = String(s);
+          const m = makeCanvas && c.getTransform ? c.getTransform() : null;
+          const zoom = m ? Math.ceil(Math.hypot(m.a, m.b) * 2) / 2 : 0;
+          if (zoom > 0 && zoom <= 8) {
+            const key = s + "|" + size2 + "|" + color + "|" + (max || 0) + "|" + (edge || "") + "|" + (w || 4) + "|" + (weight || "bold") + "|" + zoom;
+            let hit2 = textCache.get(key);
+            if (!hit2) {
+              c.font = (weight || "bold") + " " + size2 + "px sans-serif";
+              const width = c.measureText(s).width, k = max && width > max ? max / width : 1;
+              const pad = (edge ? w || 4 : 0) + 4, bw = width * k + pad * 2, bh = size2 * 1.45 + pad * 2;
+              const v = makeCanvas(Math.max(1, Math.ceil(bw * zoom)), Math.max(1, Math.ceil(bh * zoom)));
+              const g = v.getContext("2d");
+              g.scale(zoom, zoom);
+              g.translate(bw / 2, bh / 2);
+              g.scale(k, 1);
+              g.font = c.font;
+              g.textAlign = "center";
+              g.textBaseline = "middle";
+              g.lineCap = "round";
+              g.lineJoin = "round";
+              if (edge) {
+                g.lineWidth = w || 4;
+                g.strokeStyle = edge;
+                g.strokeText(s, 0, 0);
+              }
+              g.fillStyle = color;
+              g.fillText(s, 0, 0);
+              hit2 = { v, bw, bh };
+              if (textCache.size > 500) textCache.clear();
+              textCache.set(key, hit2);
+            }
+            c.drawImage(hit2.v, x - hit2.bw / 2, y - hit2.bh / 2, hit2.bw, hit2.bh);
+            return;
+          }
           c.font = (weight || "bold") + " " + size2 + "px sans-serif";
           c.textAlign = "center";
           c.textBaseline = "middle";
-          const k = max && c.measureText(String(s)).width > max ? max / c.measureText(String(s)).width : 1;
+          const k = max && c.measureText(s).width > max ? max / c.measureText(s).width : 1;
           c.save();
           c.translate(x, y);
           if (k !== 1) c.scale(k, 1);
           if (edge) {
             c.lineWidth = w || 4;
             c.strokeStyle = edge;
-            c.strokeText(String(s), 0, 0);
+            c.strokeText(s, 0, 0);
           }
           c.fillStyle = color;
-          c.fillText(String(s), 0, 0);
+          c.fillText(s, 0, 0);
           c.restore();
         }
         function badge(x, y, n, a) {
@@ -3319,35 +3360,27 @@ SOFTWARE.
   var buzzPatterns = { press: 6, tap: 10, light: 12, bite: 16, match: [20, 40, 30], medium: 30, alert: [45, 60, 45], perfect: [30, 40, 30, 40, 70], heavy: [90, 50, 140] };
   var canVibrate = typeof navigator.vibrate === "function";
   var appleTouch = !canVibrate && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-  var hapticGesture = false, hapticOwed = 0, hapticLast = 0;
+  var hapticKinds = { tap: 1, match: 1, perfect: 1, alert: 1, heavy: 1, medium: 1 };
+  var hapticLabel = null, hapticLast = 0;
   function hapticTick() {
     const t = performance.now();
-    if (t - hapticLast < 40) return;
+    if (t - hapticLast < 90) return;
     hapticLast = t;
     try {
-      const label = document.createElement("label");
-      label.setAttribute("aria-hidden", "true");
-      label.style.display = "none";
-      const box = document.createElement("input");
-      box.type = "checkbox";
-      box.tabIndex = -1;
-      box.setAttribute("switch", "");
-      label.appendChild(box);
-      document.head.appendChild(label);
-      label.click();
-      label.remove();
+      if (!hapticLabel) {
+        hapticLabel = document.createElement("label");
+        hapticLabel.setAttribute("aria-hidden", "true");
+        hapticLabel.style.display = "none";
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.tabIndex = -1;
+        box.setAttribute("switch", "");
+        hapticLabel.appendChild(box);
+        document.body.appendChild(hapticLabel);
+      }
+      hapticLabel.click();
     } catch (e) {
     }
-  }
-  function hapticGestureEnd() {
-    hapticGesture = true;
-    if (hapticOwed && performance.now() - hapticOwed < 450) hapticTick();
-    hapticOwed = 0;
-    setTimeout(() => hapticGesture = false, 0);
-  }
-  if (appleTouch) {
-    window.addEventListener("touchend", hapticGestureEnd, { capture: true, passive: true });
-    window.addEventListener("pointerup", hapticGestureEnd, { capture: true, passive: true });
   }
   function buzz(kind) {
     const pattern = buzzPatterns[kind] || 12;
@@ -3358,9 +3391,7 @@ SOFTWARE.
       }
       return;
     }
-    if (!appleTouch) return;
-    hapticTick();
-    if (!hapticGesture) hapticOwed = performance.now();
+    if (appleTouch && hapticKinds[kind]) hapticTick();
   }
   function sound(k) {
     if (synthKinds[k]) {
@@ -3427,18 +3458,39 @@ SOFTWARE.
   }
   var scene = play({ canvas, local: true, wide: true, image: () => new Image(), size, path: "", query: Object.fromEntries(new URLSearchParams(location.search)), now: () => performance.now(), frame: (f) => requestAnimationFrame(f), cancel: (i) => cancelAnimationFrame(i), get, set, unlock, music, sound, silence, share() {
   }, buzz });
+  var pressAt = /* @__PURE__ */ new Map(), pressCount = 0;
   if (window.PointerEvent) {
     canvas.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
-      try {
+      pressAt.set(e.pointerId, ++pressCount);
+      if (e.pointerType === "mouse") try {
         canvas.setPointerCapture(e.pointerId);
       } catch (e2) {
       }
       scene.down(e.clientX, e.clientY, e.pointerId);
     });
     canvas.addEventListener("pointermove", (e) => scene.move(e.clientX, e.clientY, e.pointerId));
-    for (let n of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(n, (e) => scene.release(e.clientX, e.clientY, e.pointerId, n !== "pointerup"));
+    for (const n of ["touchstart", "touchend"]) canvas.addEventListener(n, (e) => {
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener("pointerup", (e) => {
+      pressAt.delete(e.pointerId);
+      scene.release(e.clientX, e.clientY, e.pointerId, false);
+    });
+    canvas.addEventListener("pointercancel", (e) => {
+      pressAt.delete(e.pointerId);
+      scene.release(e.clientX, e.clientY, e.pointerId, true);
+    });
+    canvas.addEventListener("lostpointercapture", (e) => {
+      const x = e.clientX, y = e.clientY, id = e.pointerId, n = pressAt.get(id);
+      if (n === void 0) return;
+      setTimeout(() => {
+        if (pressAt.get(id) !== n) return;
+        pressAt.delete(id);
+        scene.release(x, y, id, true);
+      }, 80);
+    });
   } else {
     for (let n of ["touchstart", "touchmove", "touchcancel", "touchend"]) canvas.addEventListener(n, (e) => {
       e.preventDefault();
