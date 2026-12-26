@@ -3319,7 +3319,36 @@ SOFTWARE.
   var buzzPatterns = { press: 6, tap: 10, light: 12, bite: 16, match: [20, 40, 30], medium: 30, alert: [45, 60, 45], perfect: [30, 40, 30, 40, 70], heavy: [90, 50, 140] };
   var canVibrate = typeof navigator.vibrate === "function";
   var appleTouch = !canVibrate && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-  var haptic = null;
+  var hapticGesture = false, hapticOwed = 0, hapticLast = 0;
+  function hapticTick() {
+    const t = performance.now();
+    if (t - hapticLast < 40) return;
+    hapticLast = t;
+    try {
+      const label = document.createElement("label");
+      label.setAttribute("aria-hidden", "true");
+      label.style.display = "none";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.tabIndex = -1;
+      box.setAttribute("switch", "");
+      label.appendChild(box);
+      document.head.appendChild(label);
+      label.click();
+      label.remove();
+    } catch (e) {
+    }
+  }
+  function hapticGestureEnd() {
+    hapticGesture = true;
+    if (hapticOwed && performance.now() - hapticOwed < 450) hapticTick();
+    hapticOwed = 0;
+    setTimeout(() => hapticGesture = false, 0);
+  }
+  if (appleTouch) {
+    window.addEventListener("touchend", hapticGestureEnd, { capture: true, passive: true });
+    window.addEventListener("pointerup", hapticGestureEnd, { capture: true, passive: true });
+  }
   function buzz(kind) {
     const pattern = buzzPatterns[kind] || 12;
     if (canVibrate) {
@@ -3330,21 +3359,8 @@ SOFTWARE.
       return;
     }
     if (!appleTouch) return;
-    try {
-      if (!haptic) {
-        haptic = document.createElement("label");
-        haptic.setAttribute("aria-hidden", "true");
-        haptic.style.cssText = "position:fixed;left:-60px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
-        const box = document.createElement("input");
-        box.type = "checkbox";
-        box.tabIndex = -1;
-        box.setAttribute("switch", "");
-        haptic.appendChild(box);
-        document.body.appendChild(haptic);
-      }
-      haptic.click();
-    } catch (e) {
-    }
+    hapticTick();
+    if (!hapticGesture) hapticOwed = performance.now();
   }
   function sound(k) {
     if (synthKinds[k]) {
